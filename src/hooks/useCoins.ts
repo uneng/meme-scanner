@@ -78,7 +78,7 @@ export function useCoins() {
     return () => clearInterval(interval);
   }, []);
 
-  const { exchangeStatus, enableAutoCopy, autoCopyThreshold } = useAppContext();
+  const { exchangeStatus } = useAppContext();
   const { purgeOldFavorites, favorites, toggleFavorite } = useFavorites();
   const {
     coins: rawCoins,
@@ -353,15 +353,6 @@ export function useCoins() {
       };
     })();
 
-    const automationStatus: DataSourceStatus = {
-      key: "automation",
-      label: "Auto-Copy",
-      state: enableAutoCopy ? "live" : "idle",
-      detail: enableAutoCopy 
-        ? `Aktif (Target: ${autoCopyThreshold}+)` 
-        : "Automasi dimatikan",
-      updatedAt: null,
-    };
 
     return [
       feedStatus,
@@ -369,7 +360,6 @@ export function useCoins() {
       exchangeStatus,
       getSecurityStatus(filteredCoins),
       backtestStatus,
-      automationStatus,
     ];
   }, [
     backtestSummary,
@@ -383,8 +373,6 @@ export function useCoins() {
     lastMarketRefreshAt,
     marketRefreshErrorAt,
     currentTime,
-    enableAutoCopy,
-    autoCopyThreshold,
   ]);
 
   return {
