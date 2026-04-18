@@ -42,7 +42,7 @@ export default function AppShell() {
     coins,
   } = useCoins();
 
-  useWorkflowAutomation(coins);
+  const { lastCopied } = useWorkflowAutomation(coins);
 
   const {
     selectedCoin,
@@ -141,6 +141,25 @@ export default function AppShell() {
             </p>
           </div>
         </div>
+
+        <AnimatePresence>
+          {lastCopied && (
+            <motion.div
+              initial={{ opacity: 0, y: 50, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="fixed bottom-8 left-1/2 -translate-x-1/2 z-100 px-6 py-3 bg-emerald-500 text-white rounded-full shadow-2xl shadow-emerald-500/40 flex items-center gap-3 border border-emerald-400/50 backdrop-blur-md"
+            >
+              <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              <span className="text-sm font-bold tracking-wide uppercase">
+                Copied {lastCopied.symbol}
+              </span>
+              <span className="text-[10px] opacity-70 font-mono">
+                {lastCopied.ca.slice(0, 4)}...{lastCopied.ca.slice(-4)}
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <FloatingScrollButton />
       </main>
