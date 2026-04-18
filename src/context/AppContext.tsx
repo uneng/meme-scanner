@@ -1,0 +1,204 @@
+// Allow non-component exports (constants/types) in this file for Fast Refresh
+/* eslint-disable react-refresh/only-export-components */
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
+import type { Coin } from "../types";
+import { UI_CONFIG } from "../config/uiConfig";
+import { storage } from "../utils/storage";
+import {
+  type ExchangeRates,
+  useExchangeRates,
+} from "../hooks/useExchangeRates";
+import type { DataSourceStatus } from "../types";
+
+interface AppContextType {
+  // Favorites
+  favorites: string[];
+  setFavorites: (favorites: string[]) => void;
+  toggleFavorite: (ca: string) => void;
+
+  // Wallet/Modal Settings
+  modalAmount: number;
+  setModalAmount: (amount: number) => void;
+  exchangeRates: ExchangeRates;
+  exchangeStatus: DataSourceStatus;
+  // solPriceUsd is derivable from exchangeRates.solPriceUsd
+
+  // Filters
+  minScore: number;
+  setMinScore: (score: number) => void;
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
+  sortField: keyof Coin;
+  setSortField: (field: keyof Coin) => void;
+  sortDirection: "asc" | "desc";
+  setSortDirection: (dir: "asc" | "desc") => void;
+  showFavoritesOnly: boolean;
+  setShowFavoritesOnly: (show: boolean) => void;
+  hideDuplicates: boolean;
+  setHideDuplicates: (hide: boolean) => void;
+  showBacktest: boolean;
+  setShowBacktest: (show: boolean) => void;
+  minCurve: number;
+  setMinCurve: (min: number) => void;
+  tradingMode: "sniper" | "hold";
+  setTradingMode: (mode: "sniper" | "hold") => void;
+}
+
+const AppContext = createContext<AppContextType | undefined>(undefined);
+
+const PREFERENCE_KEY = "user_preferences";
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const defaultPrefs = {
+    minScore: 0,
+    searchTerm: "",
+    sortField: "score" as keyof Coin,
+    sortDirection: "desc" as "asc" | "desc",
+    showFavoritesOnly: false,
+    hideDuplicates: true,
+    showBacktest: false,
+    minCurve: 0,
+    tradingMode: "hold" as "sniper" | "hold",
+    modalAmount: UI_CONFIG.DEFAULT_MODAL_AMOUNT,
+  };
+
+  const initialPrefs = {
+    ...defaultPrefs,
+    ...storage.get(PREFERENCE_KEY, {}),
+  };
+
+  const [favorites, setFavorites] = useState<string[]>(() =>
+    storage.get("favorites_cas", []),
+  );
+  const [modalAmount, setModalAmount] = useState<number>(
+    initialPrefs.modalAmount,
+  );
+
+  // Live exchange rates — self-updating every 60s via CoinGecko
+  const { exchangeRates, exchangeStatus } = useExchangeRates();
+
+  const [minScore, setMinScore] = useState<number>(initialPrefs.minScore);
+  const [searchTerm, setSearchTerm] = useState<string>(initialPrefs.searchTerm);
+  const [sortField, setSortField] = useState<keyof Coin>(
+    initialPrefs.sortField,
+  );
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">(
+    initialPrefs.sortDirection,
+  );
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState<boolean>(
+    initialPrefs.showFavoritesOnly,
+  );
+  const [hideDuplicates, setHideDuplicates] = useState<boolean>(
+    initialPrefs.hideDuplicates,
+  );
+  const [showBacktest, setShowBacktest] = useState<boolean>(
+    initialPrefs.showBacktest,
+  );
+  const [minCurve, setMinCurve] = useState<number>(initialPrefs.minCurve);
+  const [tradingMode, setTradingMode] = useState<"sniper" | "hold">(
+    initialPrefs.tradingMode,
+  );
+
+  // Persist Favorites
+  useEffect(() => {
+    storage.set("favorites_cas", favorites);
+  }, [favorites]);
+
+  // Persist Preferences
+  useEffect(() => {
+    storage.set(PREFERENCE_KEY, {
+      minScore,
+      searchTerm,
+      sortField,
+      sortDirection,
+      showFavoritesOnly,
+      hideDuplicates,
+      showBacktest,
+      minCurve,
+      tradingMode,
+      modalAmount,
+    });
+  }, [
+    minScore,
+    searchTerm,
+    sortField,
+    sortDirection,
+    showFavoritesOnly,
+    hideDuplicates,
+    showBacktest,
+    minCurve,
+    tradingMode,
+    modalAmount,
+  ]);
+
+  const toggleFavorite = useCallback((ca: string) => {
+    setFavorites((prev) =>
+      prev.includes(ca) ? prev.filter((f) => f !== ca) : [...prev, ca],
+    );
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      favorites,
+      setFavorites,
+      toggleFavorite,
+      modalAmount,
+      setModalAmount,
+      exchangeRates,
+      exchangeStatus,
+      minScore,
+      setMinScore,
+      searchTerm,
+      setSearchTerm,
+      sortField,
+      setSortField,
+      sortDirection,
+      setSortDirection,
+      showFavoritesOnly,
+      setShowFavoritesOnly,
+      hideDuplicates,
+      setHideDuplicates,
+      showBacktest,
+      setShowBacktest,
+      minCurve,
+      setMinCurve,
+      tradingMode,
+      setTradingMode,
+    }),
+    [
+      favorites,
+      toggleFavorite,
+      modalAmount,
+      exchangeRates,
+      exchangeStatus,
+      minScore,
+      searchTerm,
+      sortField,
+      sortDirection,
+      showFavoritesOnly,
+      hideDuplicates,
+      showBacktest,
+      minCurve,
+      tradingMode,
+    ],
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};
+
+export const useAppContext = () => {
+  const context = useContext(AppContext);
+  if (context === undefined) {
+    throw new Error("useAppContext must be used within an AppProvider");
+  }
+  return context;
+};
