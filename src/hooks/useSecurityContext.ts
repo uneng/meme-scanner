@@ -23,11 +23,11 @@ export function useSecurityContext() {
   const scanningRef = useRef<Set<string>>(new Set());
   const abortRef = useRef<AbortController | null>(null);
 
-  const isCacheFresh = (ca: string): boolean => {
+  const isCacheFresh = useCallback((ca: string): boolean => {
     const cached = securityCache.get(ca);
     if (!cached?.scannedAt) return false;
     return Date.now() - cached.scannedAt < CACHE_TTL_MS;
-  };
+  }, []);
 
   const scanCoin = useCallback(
     async (coin: Coin, signal: AbortSignal): Promise<void> => {
@@ -100,8 +100,10 @@ export function useSecurityContext() {
         scanningRef.current.delete(coin.ca);
       }
     },
-    [],
+    [isCacheFresh],
   );
+
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
    * Trigger background scans for the TOP N coins not yet scanned.
@@ -109,25 +111,34 @@ export function useSecurityContext() {
    */
   const queueScans = useCallback(
     (coins: Coin[], topN: number = 10) => {
-      // Cancel previous batch
-      if (abortRef.current) abortRef.current.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
+      // Clear any pending debounce timer
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
 
-      const targets = coins.slice(0, topN).filter((c) => !isCacheFresh(c.ca));
+      debounceTimerRef.current = setTimeout(() => {
+        // Cancel previous batch of actual requests
+        if (abortRef.current) abortRef.current.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
 
-      if (targets.length === 0) return;
+        // FILTER: Only scan coins that pass a baseline score (e.g. > 35) 
+        // OR have certain market baseline to avoid wasting public API calls on "trash" coins.
+        const targets = coins
+          .slice(0, topN)
+          .filter((c) => !isCacheFresh(c.ca) && (c.score > 35 || c.vol5m > 500));
 
-      // Stagger requests to avoid rate limiting (200ms between each)
-      targets.forEach((coin, i) => {
-        setTimeout(() => {
-          if (!controller.signal.aborted) {
-            scanCoin(coin, controller.signal);
-          }
-        }, i * 200);
-      });
+        if (targets.length === 0) return;
+
+        // Stagger requests to avoid rate limiting (300ms between each for public API safety)
+        targets.forEach((coin, i) => {
+          setTimeout(() => {
+            if (!controller.signal.aborted) {
+              scanCoin(coin, controller.signal);
+            }
+          }, i * 300);
+        });
+      }, 800); // 800ms debounce to wait for user to stop scrolling/filtering
     },
-    [scanCoin],
+    [scanCoin, isCacheFresh],
   );
 
   // Cleanup on unmount

@@ -78,7 +78,7 @@ export function useCoins() {
     return () => clearInterval(interval);
   }, []);
 
-  const { exchangeStatus } = useAppContext();
+  const { exchangeStatus, enableAutoCopy, autoCopyThreshold } = useAppContext();
   const { purgeOldFavorites, favorites, toggleFavorite } = useFavorites();
   const {
     coins: rawCoins,
@@ -219,42 +219,58 @@ export function useCoins() {
     // Derived metrics for avgScore, estROI and winRate are computed via useMemo above
   }, [coins, backtestSummary]);
 
-  const refreshLiveMetrics = useCallback(async () => {
-    const targets = filteredCoinsRef.current.slice(0, 15); // Increased to 15 since it's now bulk
-    if (!targets.length) return;
+  const refreshPrioritizedMetrics = useCallback(
+    async (limit: number, offset: number = 0) => {
+      const targets = filteredCoinsRef.current.slice(offset, offset + limit);
+      if (!targets.length) return;
 
-    const targetCas = targets.map((t) => t.ca);
-    const updatesByCa = await getBulkDexscreenerDataClient(targetCas);
+      const targetCas = targets.map((t) => t.ca);
+      const updatesByCa = await getBulkDexscreenerDataClient(targetCas);
 
-    if (Object.keys(updatesByCa).length === 0) return;
+      if (Object.keys(updatesByCa).length === 0) return;
 
-    const rescoredCoins = coinsRef.current.map((coin) => {
-      const dexsData = updatesByCa[coin.ca];
-      if (!dexsData) return coin;
-      return scoreCoin(
-        mergeLiveMarketData(coin, dexsData),
-        backtestSummary,
-        tradingMode,
-        securityData.get(coin.ca),
-      );
-    });
+      const rescoredCoins = coinsRef.current.map((coin) => {
+        const dexsData = updatesByCa[coin.ca];
+        if (!dexsData) return coin;
+        return scoreCoin(
+          mergeLiveMarketData(coin, dexsData),
+          backtestSummary,
+          tradingMode,
+          securityData.get(coin.ca),
+        );
+      });
 
-    setCoins(rescoredCoins);
-    coinsRef.current = rescoredCoins;
-    setLastMarketRefreshAt(Date.now());
-    setMarketRefreshErrorAt(null);
-  }, [filteredCoinsRef, backtestSummary, securityData, tradingMode]);
+      setCoins(rescoredCoins);
+      coinsRef.current = rescoredCoins;
+      setLastMarketRefreshAt(Date.now());
+      setMarketRefreshErrorAt(null);
+    },
+    [filteredCoinsRef, backtestSummary, securityData, tradingMode],
+  );
 
   useEffect(() => {
     if (!coins.length) return undefined;
-    const interval = setInterval(() => {
-      refreshLiveMetrics().catch((err) => {
+
+    // Loop 1: FAST (Top 5 Coins every 15s)
+    const fastInterval = setInterval(() => {
+      refreshPrioritizedMetrics(5, 0).catch((err) => {
         setMarketRefreshErrorAt(Date.now());
-        console.warn("Refresh metrics failed:", err);
+        console.warn("Fast refresh failed:", err);
       });
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [coins.length, refreshLiveMetrics]);
+    }, 15000);
+
+    // Loop 2: SLOW (Next 15 Coins every 45s)
+    const slowInterval = setInterval(() => {
+      refreshPrioritizedMetrics(15, 5).catch((err) => {
+        console.warn("Slow refresh failed:", err);
+      });
+    }, 45000);
+
+    return () => {
+      clearInterval(fastInterval);
+      clearInterval(slowInterval);
+    };
+  }, [coins.length, refreshPrioritizedMetrics]);
 
   // Effect: Queue background security scans whenever top visible coins change
   useEffect(() => {
@@ -337,12 +353,23 @@ export function useCoins() {
       };
     })();
 
+    const automationStatus: DataSourceStatus = {
+      key: "automation",
+      label: "Auto-Copy",
+      state: enableAutoCopy ? "live" : "idle",
+      detail: enableAutoCopy 
+        ? `Aktif (Target: ${autoCopyThreshold}+)` 
+        : "Automasi dimatikan",
+      updatedAt: null,
+    };
+
     return [
       feedStatus,
       marketStatus,
       exchangeStatus,
       getSecurityStatus(filteredCoins),
       backtestStatus,
+      automationStatus,
     ];
   }, [
     backtestSummary,
@@ -356,6 +383,8 @@ export function useCoins() {
     lastMarketRefreshAt,
     marketRefreshErrorAt,
     currentTime,
+    enableAutoCopy,
+    autoCopyThreshold,
   ]);
 
   return {

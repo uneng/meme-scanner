@@ -1,4 +1,3 @@
-import React from 'react';
 import { ExternalLinkIcon, CheckIcon, CopyIcon, TwitterIcon, TelegramIcon } from '../icons/LucideIcons';
 import type { Coin } from '../../types';
 import { useAppContext } from '../../context/AppContext';

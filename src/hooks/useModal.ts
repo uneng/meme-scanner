@@ -11,6 +11,7 @@ import type {
 import { getCoinDetailClient, getTopHoldersClient } from "../api/pumpfunClient";
 import { getDexscreenerDataClient } from "../api/dexscreenerClient";
 import { getSecurityReportClient } from "../api/rugcheckClient";
+import { analyzeCoinWithGemini } from "../api/geminiClient";
 import { analyzeBundles, type BundlerAnalysis } from "../utils/bundlerClient";
 import {
   calculateLongTermScore,
@@ -65,10 +66,11 @@ const mergeLiveMarketData = (
 };
 
 export function useModal() {
-  const { exchangeRates, modalAmount } = useAppContext();
+  const { exchangeRates, modalAmount, geminiApiKey } = useAppContext();
 
   const [selectedCoin, setSelectedCoin] = useState<Coin | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [showAiModal, setShowAiModal] = useState(false);
   const [modalChartData, setModalChartData] = useState<ChartData | null>(null);
   const [modalChartMode, setModalChartMode] = useState<"simulated" | "live">(
     "simulated",
@@ -76,6 +78,8 @@ export function useModal() {
   const [modalFactors, setModalFactors] = useState<Factor[]>([]);
   const [modalRiskFlags, setModalRiskFlags] = useState<RiskFlag[]>([]);
   const [modalAiAnalysis, setModalAiAnalysis] = useState("");
+  const [modalAiStarRating, setModalAiStarRating] = useState(0);
+  const [isAiLoading, setIsAiLoading] = useState(false);
   const [modalDexsData, setModalDexsData] = useState<DexscreenerData | null>(
     null,
   );
@@ -130,7 +134,6 @@ export function useModal() {
       setModalDexsData(dexsData);
       setModalFactors(computeFactors(nextCoin, holdersData, backtestResults));
       setModalRiskFlags(riskFlags);
-      setModalAiAnalysis(generateHeuristicAnalysis({ ...nextCoin, riskFlags }));
 
       if (dexsData?.priceUsd) {
         pushLivePrice(dexsData.priceUsd);
@@ -161,6 +164,8 @@ export function useModal() {
       setModalSecurityReport(null);
       setModalBundlerAnalysis(null);
       setIsCopied(false);
+      setModalAiStarRating(0);
+      setIsAiLoading(false);
 
       try {
         const modalBacktestResults = analyzeBacktestSnapshots(
@@ -215,6 +220,9 @@ export function useModal() {
           bundlerAnalysis,
         );
 
+        // --- HEURISTIC FALLBACK FOR DETAIL MODAL ---
+        setModalAiAnalysis(generateHeuristicAnalysis(enrichedCoin));
+
         pollRef.current = setInterval(async () => {
           try {
             const nextDexsData = await getDexscreenerDataClient(coin.ca, {
@@ -268,6 +276,71 @@ export function useModal() {
     [applyModalSnapshot, stopLivePolling],
   );
 
+  const showAiDetail = useCallback(
+    async (coin: Coin) => {
+      if (abortRef.current) abortRef.current.abort();
+      stopLivePolling();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      setSelectedCoin(coin);
+      setShowAiModal(true);
+      setModalAiAnalysis("");
+      setModalAiStarRating(0);
+      setIsAiLoading(true);
+
+      try {
+        const [pumpDetail, dexsData, securityReport] = await Promise.all([
+          getCoinDetailClient(coin.ca, { signal: controller.signal }),
+          getDexscreenerDataClient(coin.ca, { signal: controller.signal }),
+          getSecurityReportClient(coin.ca),
+        ]);
+
+        if (controller.signal.aborted) return;
+
+        const updatedCoin = {
+          ...coin,
+          holders: pumpDetail?.holder_count || coin.holders,
+          vol5m: pumpDetail?.volume_5m || coin.vol5m,
+          creator: pumpDetail?.creator || coin.creator,
+        };
+
+        const canFetchTopHolders = !(
+          updatedCoin.complete || dexsData?.isGraduated
+        );
+        const holdersData = canFetchTopHolders
+          ? await getTopHoldersClient(coin.ca, { signal: controller.signal })
+          : { topHolderPercent: 0, top10Percent: 0, holders: [] };
+
+        if (controller.signal.aborted) return;
+
+        const bundlerAnalysis = analyzeBundles(
+          holdersData.holders,
+          updatedCoin.creator,
+        );
+
+        if (geminiApiKey) {
+          const result = await analyzeCoinWithGemini(
+            geminiApiKey,
+            { ...updatedCoin, riskFlags: [] }, // temporary flags
+            securityReport,
+            bundlerAnalysis,
+          );
+          if (controller.signal.aborted) return;
+          if (result) {
+            setModalAiAnalysis(result.summary);
+            setModalAiStarRating(result.starRating);
+          }
+        }
+        setIsAiLoading(false);
+      } catch (error) {
+        console.error("AI Analysis Fetch Error:", error);
+        if (!controller.signal.aborted) setIsAiLoading(false);
+      }
+    },
+    [geminiApiKey, stopLivePolling],
+  );
+
   const hideModal = useCallback(() => {
     stopLivePolling();
     if (abortRef.current) {
@@ -275,6 +348,7 @@ export function useModal() {
       abortRef.current = null;
     }
     setShowModal(false);
+    setShowAiModal(false);
     setIsCopied(false);
   }, [stopLivePolling]);
 
@@ -293,19 +367,24 @@ export function useModal() {
   return {
     selectedCoin,
     showModal,
+    showAiModal,
     modalChartData,
     modalChartMode,
     modalFactors,
     modalRiskFlags,
     modalAiAnalysis,
+    modalAiStarRating,
+    isAiLoading,
     modalDexsData,
     modalSecurityReport,
     modalBundlerAnalysis,
     isCopied,
     showDetail,
+    showAiDetail,
     hideModal,
     copyContract,
     exchangeRates,
     modalAmount,
+    geminiApiKey,
   };
 }

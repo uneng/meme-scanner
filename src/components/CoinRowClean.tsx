@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckIcon, CopyIcon, ChevronRightIcon, StarIcon, ExternalLinkIcon, BarChart3Icon } from './icons/LucideIcons';
+import { CheckIcon, CopyIcon, ChevronRightIcon, StarIcon, ExternalLinkIcon, BarChart3Icon, SparklesIcon } from './icons/LucideIcons';
 import { type Coin } from '../types';
 import { type CoinSecurityData } from '../hooks/useSecurityContext';
 
@@ -12,6 +12,8 @@ interface CoinRowCleanProps {
   securityData?: CoinSecurityData;
   tradingMode: 'sniper' | 'hold';
   holderTrend?: 'up' | 'down' | 'flat';
+  onAiClick: (coin: Coin) => void;
+  isAnalyzing?: boolean;
 }
 
 export default React.memo(function CoinRowClean({
@@ -22,6 +24,8 @@ export default React.memo(function CoinRowClean({
   securityData,
   tradingMode,
   holderTrend,
+  onAiClick,
+  isAnalyzing,
 }: CoinRowCleanProps) {
   const [isCopied, setIsCopied] = useState(false);
   const scannedAt = securityData?.scannedAt ?? null;
@@ -42,6 +46,11 @@ export default React.memo(function CoinRowClean({
   const handleToggleFavorite = (event: React.MouseEvent) => {
     event.stopPropagation();
     onToggleFavorite(coin.ca);
+  };
+
+  const handleAiClick = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    onAiClick(coin);
   };
 
   const isNew = coin.ageMinutes < 10 && coin.ageMinutes >= 0;
@@ -66,9 +75,13 @@ export default React.memo(function CoinRowClean({
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
       onClick={() => onRowClick(coin)}
-      className={`hover:bg-zinc-800/40 cursor-pointer transition-colors border-b border-zinc-900/50 last:border-0 group ${
+      className={`hover:bg-zinc-800/40 cursor-pointer transition-all border-b border-zinc-900/50 last:border-0 group relative ${
         tradingMode === 'hold' ? 'hover:border-yellow-500/20' : 'hover:border-emerald-500/20'
-      }`}
+      } ${
+        coin.score >= 85 
+          ? 'bg-emerald-500/5 shadow-[inset_0_0_20px_rgba(16,185,129,0.05)] after:absolute after:inset-0 after:shadow-[0_0_15px_rgba(16,185,129,0.1)] after:pointer-events-none' 
+          : ''
+      } ${isAnalyzing ? 'animate-pulse bg-blue-500/5 border-blue-500/20' : ''}`}
     >
       <td className={`pl-4 md:pl-8 py-4 transition-colors ${tradingMode === 'sniper' ? 'bg-emerald-500/5' : ''}`}>
         <div className="flex items-center gap-3">
@@ -156,6 +169,17 @@ export default React.memo(function CoinRowClean({
             >
               <ExternalLinkIcon className="w-3.5 h-3.5" />
             </a>
+            <button
+               onClick={handleAiClick}
+               className={`p-1.5 transition-all rounded-lg ${
+                 isAnalyzing 
+                   ? 'bg-blue-500 text-white' 
+                   : 'text-blue-500 hover:text-blue-400 hover:bg-blue-500/10'
+               }`}
+               title={isAnalyzing ? "Analyzing..." : "Deep AI Analysis"}
+            >
+               <SparklesIcon className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
+            </button>
             <button
               onClick={handleCopyInline}
               className="p-1.5 text-zinc-500 hover:text-emerald-400 hover:bg-zinc-800 rounded-lg transition-all"

@@ -15,6 +15,8 @@ interface CoinTableCleanProps {
   hasMore?: boolean;
   getSecurityForCoin?: (ca: string) => CoinSecurityData | undefined;
   holderTrends?: Map<string, 'up' | 'down' | 'flat'>;
+  onAiClick: (coin: Coin) => void;
+  analyzingCa?: string | null;
 }
 
 export default function CoinTableClean({
@@ -26,6 +28,8 @@ export default function CoinTableClean({
   hasMore,
   getSecurityForCoin,
   holderTrends,
+  onAiClick,
+  analyzingCa,
 }: CoinTableCleanProps) {
   const { favorites, toggleFavorite, showFavoritesOnly, tradingMode } = useAppContext();
 
@@ -57,10 +61,12 @@ export default function CoinTableClean({
                     onRowClick={onRowClick}
                     isFavorite={favorites.includes(coin.ca)}
                     onToggleFavorite={toggleFavorite}
-                    securityData={getSecurityForCoin?.(coin.ca)}
-                    tradingMode={tradingMode}
-                    holderTrend={holderTrends?.get(coin.ca)}
-                  />
+                     securityData={getSecurityForCoin?.(coin.ca)}
+                     tradingMode={tradingMode}
+                     holderTrend={holderTrends?.get(coin.ca)}
+                     onAiClick={onAiClick}
+                     isAnalyzing={analyzingCa === coin.ca}
+                   />
                 ))
               ) : scanError ? (
                 <motion.tr

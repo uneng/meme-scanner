@@ -9,6 +9,7 @@ import {
   XIcon,
   MenuIcon,
   ChevronRightIcon,
+  CopyIcon,
 } from "./icons/LucideIcons";
 import { useAppContext } from "../context/AppContext";
 
@@ -27,6 +28,12 @@ type SidebarContentProps = {
   setMinCurve: (v: number) => void;
   tradingMode: "sniper" | "hold";
   setTradingMode: (mode: "sniper" | "hold") => void;
+  autoCopyThreshold: number;
+  setAutoCopyThreshold: (v: number) => void;
+  enableAutoCopy: boolean;
+  setEnableAutoCopy: (v: boolean) => void;
+  geminiApiKey: string;
+  setGeminiApiKey: (key: string) => void;
 };
 
 function SidebarContent({
@@ -44,6 +51,12 @@ function SidebarContent({
   setMinCurve,
   tradingMode,
   setTradingMode,
+  autoCopyThreshold,
+  setAutoCopyThreshold,
+  enableAutoCopy,
+  setEnableAutoCopy,
+  geminiApiKey,
+  setGeminiApiKey,
 }: SidebarContentProps) {
   return (
     <div className="flex flex-col h-full overflow-y-auto px-6 py-8 custom-scrollbar">
@@ -244,6 +257,91 @@ function SidebarContent({
             ))}
           </div>
         </div>
+
+        {/* Workflow Automation */}
+        <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/10">
+          <h3 className="text-[9px] font-black text-emerald-500 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Workflow Automation
+          </h3>
+          
+          <div className="space-y-4">
+            <button
+              onClick={() => setEnableAutoCopy(!enableAutoCopy)}
+              className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
+                enableAutoCopy 
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                  : "bg-zinc-900/50 border-zinc-800 text-zinc-500"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <CopyIcon className="w-3.5 h-3.5" />
+                <span className="text-[10px] font-bold">Auto-Copy CA</span>
+              </div>
+              <div className={`w-8 h-4 rounded-full p-0.5 transition-colors ${enableAutoCopy ? "bg-emerald-500" : "bg-zinc-700"}`}>
+                 <div className={`w-3 h-3 bg-white rounded-full transition-transform ${enableAutoCopy ? "translate-x-4" : "translate-x-0"}`} />
+              </div>
+            </button>
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center px-1">
+                <span className="text-[9px] font-bold text-zinc-400 uppercase">Threshold</span>
+                <span className="text-[10px] font-black text-emerald-400">{autoCopyThreshold}+</span>
+              </div>
+              <input
+                type="range"
+                min="50"
+                max="98"
+                step="1"
+                value={autoCopyThreshold}
+                onChange={(e) => setAutoCopyThreshold(Number(e.target.value))}
+                className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+              />
+              <p className="text-[8px] text-zinc-600 font-medium italic">CA disalin otomatis saat skor tercapai</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Gemini AI Settings */}
+        <div className="p-4 rounded-2xl bg-blue-500/5 border border-blue-500/10">
+          <h3 className="text-[9px] font-black text-blue-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+            Gemini AI Integration
+          </h3>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-[9px] font-bold text-zinc-400 uppercase px-1">Gemini API Key</label>
+              <input
+                type="password"
+                placeholder="Paste key here..."
+                value={geminiApiKey}
+                onChange={(e) => setGeminiApiKey(e.target.value)}
+                className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl px-3 py-2.5 text-[10px] text-zinc-300 focus:border-blue-500/50 outline-none transition-all placeholder:text-zinc-700"
+              />
+              <div className="px-1 space-y-1">
+                <p className="text-[8px] text-zinc-600 font-medium italic">Data aman di LocalStorage browser.</p>
+                <a 
+                  href="https://aistudio.google.com/app/apikey" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-[8px] text-blue-500 hover:text-blue-400 font-bold underline transition-colors"
+                >
+                  Cara dapati API Key Gratis &rarr;
+                </a>
+              </div>
+            </div>
+            
+            {geminiApiKey && (
+              <div className="px-3 py-2 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                <p className="text-[9px] text-blue-400 font-bold flex items-center gap-1.5">
+                  <div className="w-1 h-1 rounded-full bg-blue-400" />
+                  Gemini Flash 2.0 Aktif
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Footer / Status Area */}
@@ -281,6 +379,12 @@ export function SidebarFilters() {
     setMinCurve,
     tradingMode,
     setTradingMode,
+    autoCopyThreshold,
+    setAutoCopyThreshold,
+    enableAutoCopy,
+    setEnableAutoCopy,
+    geminiApiKey,
+    setGeminiApiKey,
   } = useAppContext();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -304,6 +408,12 @@ export function SidebarFilters() {
           setMinCurve={setMinCurve}
           tradingMode={tradingMode}
           setTradingMode={setTradingMode}
+          autoCopyThreshold={autoCopyThreshold}
+          setAutoCopyThreshold={setAutoCopyThreshold}
+          enableAutoCopy={enableAutoCopy}
+          setEnableAutoCopy={setEnableAutoCopy}
+          geminiApiKey={geminiApiKey}
+          setGeminiApiKey={setGeminiApiKey}
         />
       </aside>
 
@@ -360,6 +470,12 @@ export function SidebarFilters() {
                 setMinCurve={setMinCurve}
                 tradingMode={tradingMode}
                 setTradingMode={setTradingMode}
+                autoCopyThreshold={autoCopyThreshold}
+                setAutoCopyThreshold={setAutoCopyThreshold}
+                enableAutoCopy={enableAutoCopy}
+                setEnableAutoCopy={setEnableAutoCopy}
+                geminiApiKey={geminiApiKey}
+                setGeminiApiKey={setGeminiApiKey}
               />
             </motion.div>
           </>

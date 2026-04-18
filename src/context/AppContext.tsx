@@ -49,6 +49,16 @@ interface AppContextType {
   setMinCurve: (min: number) => void;
   tradingMode: "sniper" | "hold";
   setTradingMode: (mode: "sniper" | "hold") => void;
+
+  // Automation Settings
+  autoCopyThreshold: number;
+  setAutoCopyThreshold: (val: number) => void;
+  enableAutoCopy: boolean;
+  setEnableAutoCopy: (val: boolean) => void;
+
+  // AI Settings
+  geminiApiKey: string;
+  setGeminiApiKey: (key: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -69,6 +79,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     minCurve: 0,
     tradingMode: "hold" as "sniper" | "hold",
     modalAmount: UI_CONFIG.DEFAULT_MODAL_AMOUNT,
+    autoCopyThreshold: 85,
+    enableAutoCopy: true,
+    geminiApiKey: "",
   };
 
   const initialPrefs = {
@@ -107,6 +120,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [tradingMode, setTradingMode] = useState<"sniper" | "hold">(
     initialPrefs.tradingMode,
   );
+  const [autoCopyThreshold, setAutoCopyThreshold] = useState<number>(
+    initialPrefs.autoCopyThreshold,
+  );
+  const [enableAutoCopy, setEnableAutoCopy] = useState<boolean>(
+    initialPrefs.enableAutoCopy,
+  );
+  const [geminiApiKey, setGeminiApiKey] = useState<string>(
+    initialPrefs.geminiApiKey,
+  );
 
   // Persist Favorites
   useEffect(() => {
@@ -126,6 +148,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       minCurve,
       tradingMode,
       modalAmount,
+      autoCopyThreshold,
+      enableAutoCopy,
+      geminiApiKey,
     });
   }, [
     minScore,
@@ -138,6 +163,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     minCurve,
     tradingMode,
     modalAmount,
+    autoCopyThreshold,
+    enableAutoCopy,
+    geminiApiKey,
   ]);
 
   const toggleFavorite = useCallback((ca: string) => {
@@ -173,6 +201,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setMinCurve,
       tradingMode,
       setTradingMode,
+      autoCopyThreshold,
+      setAutoCopyThreshold,
+      enableAutoCopy,
+      setEnableAutoCopy,
+      geminiApiKey,
+      setGeminiApiKey,
     }),
     [
       favorites,
@@ -189,6 +223,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       showBacktest,
       minCurve,
       tradingMode,
+      autoCopyThreshold,
+      enableAutoCopy,
+      geminiApiKey,
     ],
   );
 

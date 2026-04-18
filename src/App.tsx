@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAppContext } from './context/AppContext';
 import { useCoins, useModal } from './hooks/useCoins';
+import { useWorkflowAutomation } from './hooks/useWorkflowAutomation';
 import HeaderClean from './components/HeaderClean';
 import StatsBarClean from './components/StatsBarClean';
 import CoinTableClean from './components/CoinTableClean';
@@ -12,6 +13,7 @@ import { SidebarFilters } from './components/SidebarFilters';
 const BacktestPanel = lazy(() => import('./components/BacktestPanel'));
 const DetailModalClean = lazy(() => import('./components/DetailModalClean'));
 const PortfolioModalClean = lazy(() => import('./components/PortfolioModalClean'));
+const AiAnalysisModal = lazy(() => import('./components/modal/AiAnalysisModal'));
 
 function PanelFallback({ className = '' }: { className?: string }) {
   return (
@@ -37,25 +39,33 @@ export default function AppShell() {
     holderTrends,
     dataStatus,
     getSecurityForCoin,
+    coins,
   } = useCoins();
+
+  const { lastCopied } = useWorkflowAutomation(coins);
 
   const {
     selectedCoin,
     showModal,
+    showAiModal,
+    modalAiAnalysis,
+    modalAiStarRating,
+    isAiLoading,
     modalChartData,
     modalChartMode,
     modalFactors,
     modalRiskFlags,
-    modalAiAnalysis,
     modalDexsData,
     modalSecurityReport,
     modalBundlerAnalysis,
     isCopied,
     showDetail,
+    showAiDetail,
     hideModal,
     copyContract,
     exchangeRates,
     modalAmount,
+    geminiApiKey,
   } = useModal();
 
   const [showPortfolioModal, setShowPortfolioModal] = useState(false);
@@ -114,6 +124,8 @@ export default function AppShell() {
             <CoinTableClean
               filteredCoins={filteredCoins}
               onRowClick={showDetail}
+              onAiClick={showAiDetail}
+              analyzingCa={isAiLoading ? selectedCoin?.ca : null}
               scanError={scanError}
               isScanning={isScanning}
               loadMore={loadMore}
@@ -129,6 +141,25 @@ export default function AppShell() {
             </p>
           </div>
         </div>
+
+        <AnimatePresence>
+          {lastCopied && (
+            <motion.div
+              initial={{ opacity: 0, y: 50, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="fixed bottom-8 left-1/2 -translate-x-1/2 z-100 px-6 py-3 bg-emerald-500 text-white rounded-full shadow-2xl shadow-emerald-500/40 flex items-center gap-3 border border-emerald-400/50 backdrop-blur-md"
+            >
+              <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              <span className="text-sm font-bold tracking-wide uppercase">
+                Copied {lastCopied.symbol}
+              </span>
+              <span className="text-[10px] opacity-70 font-mono">
+                {lastCopied.ca.slice(0, 4)}...{lastCopied.ca.slice(-4)}
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <FloatingScrollButton />
       </main>
@@ -151,6 +182,21 @@ export default function AppShell() {
               onClose={hideModal}
               onCopyContract={copyContract}
               onSimulate={handleSimulate}
+            />
+          </Suspense>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showAiModal && selectedCoin && (
+          <Suspense fallback={<div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />}>
+            <AiAnalysisModal
+              coin={selectedCoin}
+              analysis={modalAiAnalysis}
+              starRating={modalAiStarRating}
+              isLoading={isAiLoading}
+              apiKey={geminiApiKey}
+              onClose={hideModal}
             />
           </Suspense>
         )}
