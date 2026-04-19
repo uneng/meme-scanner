@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckIcon, CopyIcon, ChevronRightIcon, StarIcon, ExternalLinkIcon, BarChart3Icon, SparklesIcon } from './icons/LucideIcons';
+import { CheckIcon, CopyIcon, ChevronRightIcon, StarIcon, ExternalLinkIcon, BarChart3Icon, SparklesIcon, TwitterIcon, TelegramIcon } from './icons/LucideIcons';
 import { type Coin } from '../types';
 import { type CoinSecurityData } from '../hooks/useSecurityContext';
 
@@ -146,6 +146,35 @@ export default React.memo(function CoinRowClean({
               {(coin.riskFlags || []).slice(0, 3).map((f) => (
                 <div key={f.label} className={`w-1 h-1 rounded-full ${f.severity === 'high' ? 'bg-red-500' : 'bg-amber-400'}`} title={f.label} />
               ))}
+
+              {(coin.twitterUrl || coin.telegramUrl) && (
+                <div className="flex items-center gap-1.5 ml-1 border-l border-zinc-800 pl-2">
+                  {coin.twitterUrl && (
+                    <a
+                      href={coin.twitterUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-zinc-500 hover:text-white transition-all transform hover:scale-110"
+                      title="Twitter/X"
+                    >
+                      <TwitterIcon className="w-3 h-3" />
+                    </a>
+                  )}
+                  {coin.telegramUrl && (
+                    <a
+                      href={coin.telegramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-zinc-500 hover:text-sky-400 transition-all transform hover:scale-110"
+                      title="Telegram"
+                    >
+                      <TelegramIcon className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
           <div className="hidden sm:flex ml-auto items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
@@ -169,6 +198,30 @@ export default React.memo(function CoinRowClean({
             >
               <ExternalLinkIcon className="w-3.5 h-3.5" />
             </a>
+            {coin.twitterUrl && (
+               <a
+                 href={coin.twitterUrl}
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 onClick={(e) => e.stopPropagation()}
+                 className="p-1.5 text-zinc-500 hover:text-white hover:bg-zinc-800 rounded-lg transition-all"
+                 title="Twitter/X"
+               >
+                 <TwitterIcon className="w-3.5 h-3.5" />
+               </a>
+            )}
+            {coin.telegramUrl && (
+               <a
+                 href={coin.telegramUrl}
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 onClick={(e) => e.stopPropagation()}
+                 className="p-1.5 text-zinc-500 hover:text-sky-400 hover:bg-zinc-800 rounded-lg transition-all"
+                 title="Telegram"
+               >
+                 <TelegramIcon className="w-3.5 h-3.5" />
+               </a>
+            )}
             <button
                onClick={handleAiClick}
                className={`p-1.5 transition-all rounded-lg ${

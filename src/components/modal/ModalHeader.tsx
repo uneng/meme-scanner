@@ -41,15 +41,29 @@ export function ModalHeader({
               </span>
             )}
 
-            {coin.hasTG && (
-              <span className="bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-lg text-xs font-bold uppercase">
+            {coin.hasTG && coin.telegramUrl && (
+              <a
+                href={coin.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-lg text-xs font-bold uppercase hover:bg-blue-500/30 transition-colors"
+                title="Open Telegram"
+              >
                 TG
-              </span>
+              </a>
             )}
-            {coin.hasX && (
-              <span className="bg-zinc-800 text-white px-2 py-0.5 rounded-lg text-xs font-bold uppercase">
+            {coin.hasX && coin.twitterUrl && (
+              <a
+                href={coin.twitterUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="bg-zinc-800 text-white px-2 py-0.5 rounded-lg text-xs font-bold uppercase hover:bg-zinc-700 transition-colors"
+                title="Open Twitter/X"
+              >
                 X
-              </span>
+              </a>
             )}
             {coin.replyCount > 50 ? (
               <span className="bg-violet-500/20 text-violet-400 px-2 py-0.5 rounded-lg text-xs font-bold uppercase">
