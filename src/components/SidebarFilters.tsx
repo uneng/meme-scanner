@@ -156,7 +156,7 @@ function SidebarContent({
       <div className="space-y-8">
         {/* Quick Toggles */}
         <div>
-          <h3 className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-4">
+          <h3 className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-2">
             Quick Analysis
           </h3>
           <div className="flex flex-col gap-2">
@@ -189,7 +189,7 @@ function SidebarContent({
               <button
                 key={item.id}
                 onClick={item.toggle}
-                className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
+                className={`flex items-center gap-3 p-2 rounded-xl border transition-all ${
                   item.active
                     ? "bg-zinc-800/50 border-zinc-700 text-white"
                     : "bg-transparent border-transparent text-zinc-400 hover:bg-zinc-900/50"
@@ -212,10 +212,10 @@ function SidebarContent({
 
         {/* Score Threshold */}
         <div>
-          <h3 className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-4">
+          <h3 className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-2">
             Scoring Threshold
           </h3>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {[
               { val: 80, label: "80+", color: "emerald" },
               { val: 70, label: "70+", color: "amber" },
@@ -224,7 +224,7 @@ function SidebarContent({
               <button
                 key={item.val}
                 onClick={() => setMinScore(item.val)}
-                className={`py-2 rounded-xl text-[9px] font-black transition-all border ${
+                className={`py-2 rounded-xl text-[10px] font-black transition-all border ${
                   minScore === item.val
                     ? `bg-${item.color}-500/20 border-${item.color}-500/50 text-${item.color}-400`
                     : "bg-zinc-900/30 border-zinc-800 text-zinc-600 hover:border-zinc-700"
@@ -238,15 +238,15 @@ function SidebarContent({
 
         {/* Bonding Progress */}
         <div>
-          <h3 className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-4">
+          <h3 className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-2">
             Bonding Progress
           </h3>
-          <div className="flex flex-wrap gap-2">
-            {[0, 50, 80, 95].map((val) => (
+          <div className="grid grid-cols-3 gap-2">
+            {[0, 50, 60, 70, 80, 90].map((val) => (
               <button
                 key={val}
                 onClick={() => setMinCurve(val)}
-                className={`flex-1 py-2 rounded-xl text-[9px] font-black transition-all border ${
+                className={`flex-1 py-2 rounded-xl text-[10px] font-black transition-all border ${
                   minCurve === val
                     ? "bg-emerald-500/20 border-emerald-500 text-emerald-400"
                     : "bg-zinc-900/30 border-zinc-800 text-zinc-600 hover:border-zinc-700"
