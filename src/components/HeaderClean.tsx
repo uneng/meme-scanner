@@ -1,4 +1,4 @@
-import { RefreshCwIcon, SettingsIcon, HelpCircleIcon } from './icons/LucideIcons';
+import { RefreshCwIcon, HelpCircleIcon } from './icons/LucideIcons';
 import { useAppContext } from '../context/AppContext';
 import type { DataSourceStatus } from '../types';
 
@@ -133,14 +133,6 @@ export default function HeaderClean({
                title="Panduan Penggunaan"
             >
                <HelpCircleIcon className="w-5 h-5" />
-            </button>
-
-            <button
-              disabled
-              title="Pengaturan (segera hadir)"
-              className="cursor-not-allowed w-10 h-10 bg-zinc-800 hover:bg-zinc-700 rounded-2xl flex items-center justify-center text-xl transition-colors opacity-60 shrink-0"
-            >
-              <SettingsIcon className="w-5 h-5" />
             </button>
           </div>
         </div>

@@ -34,5 +34,6 @@ export const UI_CONFIG = {
   LIVE_METRICS_POLL_MS: 30000,
   
   // Favorites
-  MAX_FAVORITE_AGE_MINUTES: 1440, // 24 Hours
+  MAX_FAVORITE_AGE_MINUTES: 180, // 3 Hours
+  // MAX_FAVORITE_AGE_MINUTES: 1440, // 24 Hours
 };
