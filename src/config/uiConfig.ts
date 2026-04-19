@@ -3,7 +3,7 @@
  */
 
 export const UI_CONFIG = {
-  APP_NAME: 'Memecoin Scanner',
+  APP_NAME: 'ANAKANJING.SOL',
   
   // Simulation constants
   ALLOCATION_RATIO: 0.28,
@@ -35,5 +35,5 @@ export const UI_CONFIG = {
   
   // Favorites
   MAX_FAVORITE_AGE_MINUTES: 180, // 3 Hours
-  // MAX_FAVORITE_AGE_MINUTES: 1440, // 24 Hours
+  MIN_FAVORITE_MCAP: 2500, // $2.5K
 };

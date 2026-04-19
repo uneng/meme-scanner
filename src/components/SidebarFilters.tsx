@@ -12,6 +12,8 @@ import {
   CopyIcon,
   Trash2Icon,
   ZapIcon,
+  Volume2Icon,
+  VolumeXIcon,
 } from "./icons/LucideIcons";
 import { useAppContext } from "../context/AppContext";
 import { chatStorage } from "../utils/chatStorage";
@@ -40,6 +42,10 @@ type SidebarContentProps = {
   setGeminiApiKey: (key: string) => void;
   turboMode: boolean;
   setTurboMode: (v: boolean) => void;
+  enableSound: boolean;
+  setEnableSound: (v: boolean) => void;
+  enableAutoFavorite: boolean;
+  setEnableAutoFavorite: (v: boolean) => void;
 };
 
 function SidebarContent({
@@ -65,6 +71,10 @@ function SidebarContent({
   setGeminiApiKey,
   turboMode,
   setTurboMode,
+  enableSound,
+  setEnableSound,
+  enableAutoFavorite,
+  setEnableAutoFavorite,
 }: SidebarContentProps) {
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -81,14 +91,14 @@ function SidebarContent({
       <div className="absolute inset-0 bg-linear-to-b from-emerald-500/5 to-transparent pointer-events-none" />
       {/* Brand / Logo Area */}
       <div className="mb-10">
-        <h1 className="text-xl font-black tracking-tighter text-white flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-black">
+        <h1 className="text-xl font-black tracking-tighter text-white flex items-center gap-2 drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+          <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-black shadow-[0_0_20px_rgba(16,185,129,0.4)]">
             <TargetIcon className="w-5 h-5" />
           </div>
-          TERMINAL<span className="text-emerald-500">.</span>LY
+          ANAKANJING<span className="text-emerald-500 brightness-125">.</span>SOL
         </h1>
         <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-[0.3em] mt-2">
-          Command Center
+          Intelligence Engine
         </p>
       </div>
 
@@ -212,6 +222,14 @@ function SidebarContent({
                 toggle: () => setTurboMode(!turboMode),
                 color: "text-emerald-400",
               },
+              {
+                id: "sound",
+                label: "Sound Alerts",
+                icon: enableSound ? Volume2Icon : VolumeXIcon,
+                active: enableSound,
+                toggle: () => setEnableSound(!enableSound),
+                color: "text-amber-400",
+              },
             ].map((item) => (
               <button
                 key={item.id}
@@ -294,6 +312,23 @@ function SidebarContent({
           
           <div className="space-y-4">
             <button
+              onClick={() => setEnableAutoFavorite(!enableAutoFavorite)}
+              className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
+                enableAutoFavorite 
+                  ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                  : "bg-zinc-900/50 border-zinc-800 text-zinc-500"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <StarIcon className="w-3.5 h-3.5" />
+                <span className="text-[10px] font-bold">Auto-Favorite Elite</span>
+              </div>
+              <div className={`w-8 h-4 rounded-full p-0.5 transition-colors ${enableAutoFavorite ? "bg-amber-500" : "bg-zinc-700"}`}>
+                 <div className={`w-3 h-3 bg-white rounded-full transition-transform ${enableAutoFavorite ? "translate-x-4" : "translate-x-0"}`} />
+              </div>
+            </button>
+            <p className="text-[8px] text-zinc-600 font-medium italic px-1 -mt-2">Otomatis simpan koin skor {">"}85 & aman</p>
+            <button
               onClick={() => setEnableAutoCopy(!enableAutoCopy)}
               className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
                 enableAutoCopy 
@@ -326,6 +361,7 @@ function SidebarContent({
               />
               <p className="text-[8px] text-zinc-600 font-medium italic">CA disalin otomatis saat skor tercapai</p>
             </div>
+
           </div>
         </div>
 
@@ -432,6 +468,10 @@ export function SidebarFilters() {
     setGeminiApiKey,
     turboMode,
     setTurboMode,
+    enableSound,
+    setEnableSound,
+    enableAutoFavorite,
+    setEnableAutoFavorite,
   } = useAppContext();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -463,13 +503,17 @@ export function SidebarFilters() {
           setGeminiApiKey={setGeminiApiKey}
           turboMode={turboMode}
           setTurboMode={setTurboMode}
+          enableSound={enableSound}
+          setEnableSound={setEnableSound}
+          enableAutoFavorite={enableAutoFavorite}
+          setEnableAutoFavorite={setEnableAutoFavorite}
         />
       </aside>
 
       {/* Mobile Bar & Drawer */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 px-4 py-3 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800 flex items-center justify-between">
         <h1 className="text-lg font-black tracking-tighter text-white">
-          TERM<span className="text-emerald-500">.</span>LY
+          ANAKANJING<span className="text-emerald-500">.</span>SOL
         </h1>
         <button
           onClick={() => setIsOpen(true)}
@@ -527,6 +571,10 @@ export function SidebarFilters() {
                 setGeminiApiKey={setGeminiApiKey}
                 turboMode={turboMode}
                 setTurboMode={setTurboMode}
+                enableSound={enableSound}
+                setEnableSound={setEnableSound}
+                enableAutoFavorite={enableAutoFavorite}
+                setEnableAutoFavorite={setEnableAutoFavorite}
               />
             </motion.div>
           </>

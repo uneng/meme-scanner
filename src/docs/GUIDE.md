@@ -1,6 +1,6 @@
-# Panduan Pengguna ANAKANJING.SOL 🚀
+# 📑 Panduan Operasional ANAKANJING.SOL
 
-Selamat datang di terminal pemindaian memecoin tercanggih di ekosistem Solana. Dokumen ini akan membantu Anda memahami setiap fitur, metrik, dan pengaturan untuk memaksimalkan potensi cuan Anda.
+Selamat datang di **ANAKANJING.SOL**, intelijen terminal tercanggih untuk memindai koin potensial di ekosistem Solana (Pump.fun). Dokumen ini menjelaskan cara memaksimalkan fitur AI dan sistem scoring kami.
 
 ---
 
@@ -33,13 +33,10 @@ Terdapat dua mode utama yang mengubah cara sistem menghitung skor koin:
 ---
 
 ## 3. Integrasi Robot Trading (Bot Telegram) 🤖
-Aplikasi ini dirancang untuk bekerja sempurna dengan bot trading seperti **Trojan, Maestro, atau Banana Gun**.
-
-**Cara Penggunaan:**
-1.  Aktifkan **Auto-Copy CA** di sidebar.
-2.  Buka bot trading Anda di Telegram.
-3.  Saat Anda melihat notifikasi/perubahan di ANAKANJING.SOL, CA koin tersebut sudah ada di clipboard Anda.
-4.  Cukup **Paste (Tempel)** ke chat bot Telegram Anda untuk eksekusi beli instan.
+### 🤖 Robot Trading & Auto-Copy
+Gunakan fitur **Auto-Copy CA** di sidebar untuk integrasi mulus dengan Telegram Trading Bot (Trojan/Maestro).
+*   **Threshold**: Set skoring minimal (misal 85+) agar hanya koin elit yang disalin otomatis ke clipboard Anda.
+*   **ANAKANJING.SOL** akan menyalin Address koin ke clipboard segera setelah sistem mendeteksi koin yang memenuhi kriteria Anda.
 
 ---
 

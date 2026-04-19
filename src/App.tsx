@@ -43,7 +43,7 @@ export default function AppShell() {
     coins,
   } = useCoins();
 
-  const { lastCopied } = useWorkflowAutomation(coins);
+  const { lastCopied, lastFavorited } = useWorkflowAutomation(coins);
 
   const {
     selectedCoin,
@@ -140,29 +140,52 @@ export default function AppShell() {
 
           <div className="mt-10 pt-8 border-t border-zinc-900">
             <p className="text-[10px] text-zinc-600 text-center uppercase tracking-widest font-black opacity-40">
-              Terminal Intelligence v2.0 | Real-time Pump.fun Feed | Auto Refresh 60s
+              ANAKANJING.SOL Intelligence v2.0 | Real-time Pump.fun Feed | Auto Refresh 60s
             </p>
           </div>
         </div>
 
-        <AnimatePresence>
-          {lastCopied && (
-            <motion.div
-              initial={{ opacity: 0, y: 50, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="fixed bottom-8 left-1/2 -translate-x-1/2 z-100 px-6 py-3 bg-emerald-500 text-white rounded-full shadow-2xl shadow-emerald-500/40 flex items-center gap-3 border border-emerald-400/50 backdrop-blur-md"
-            >
-              <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
-              <span className="text-sm font-bold tracking-wide uppercase">
-                Copied {lastCopied.symbol}
-              </span>
-              <span className="text-[10px] opacity-70 font-mono">
-                {lastCopied.ca.slice(0, 4)}...{lastCopied.ca.slice(-4)}
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-100 flex flex-col items-center gap-3 w-full max-w-xs sm:max-w-md">
+          <AnimatePresence>
+            {lastCopied && (
+              <motion.div
+                key={`copy-${lastCopied.ca}`}
+                initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className="px-6 py-3 bg-emerald-500 text-white rounded-full shadow-2xl shadow-emerald-500/40 flex items-center gap-3 border border-emerald-400/50 backdrop-blur-md"
+              >
+                <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                <span className="text-sm font-bold tracking-wide uppercase">
+                  Copied {lastCopied.symbol}
+                </span>
+                <span className="text-[10px] opacity-70 font-mono">
+                  {lastCopied.ca.slice(0, 4)}...{lastCopied.ca.slice(-4)}
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {lastFavorited && (
+              <motion.div
+                key={`fav-${lastFavorited.ca}`}
+                initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className="px-6 py-3 bg-amber-500 text-white rounded-full shadow-2xl shadow-amber-500/40 flex items-center gap-3 border border-amber-400/50 backdrop-blur-md"
+              >
+                <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                <span className="text-sm font-bold tracking-wide uppercase">
+                  ⭐ Elite Pick: {lastFavorited.symbol}
+                </span>
+                <span className="text-[10px] opacity-70 font-mono">
+                  Added to Favorites
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         <FloatingScrollButton />
       </main>

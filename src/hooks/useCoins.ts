@@ -16,7 +16,7 @@ import type {
   BacktestResults,
 } from "../types";
 import { useAppContext } from "../context/AppContext";
-import { playNotificationSound } from "../utils/audioUtils";
+import { playSniperSound, playHoldSound } from "../utils/audioUtils";
 
 // Import our new specialized hooks
 import { useFavorites } from "./useFavorites";
@@ -92,7 +92,7 @@ export function useCoins() {
     return () => clearInterval(interval);
   }, []);
 
-  const { exchangeStatus } = useAppContext();
+  const { exchangeStatus, enableSound } = useAppContext();
   const { purgeOldFavorites, favorites, toggleFavorite } = useFavorites();
   const {
     coins: rawCoins,
@@ -199,8 +199,12 @@ export function useCoins() {
       const prevTopScore = Math.max(...coinsRef.current.map(c => c.score), 0);
       const newTopScore = Math.max(...scored.map(c => c.score), 0);
       
-      if (turboMode && newTopScore > 85 && newTopScore > prevTopScore) {
-        playNotificationSound();
+      if (enableSound && turboMode && newTopScore > 85 && newTopScore > prevTopScore) {
+        if (tradingMode === "sniper") {
+          playSniperSound();
+        } else {
+          playHoldSound();
+        }
       }
 
       setCoins(scored);
@@ -310,7 +314,7 @@ export function useCoins() {
   // Effect: Queue background security scans whenever top visible coins change
   useEffect(() => {
     if (filteredCoins.length > 0) {
-      queueScans(filteredCoins, 10);
+      queueScans(filteredCoins, 12, favorites);
     }
   }, [filteredCoins, queueScans]);
 

@@ -70,8 +70,8 @@ export default function GuideModal({ isOpen, onClose }: GuideModalProps) {
                   <BookOpenIcon className="w-6 h-6" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-black tracking-tighter text-white">Panduan <span className="text-emerald-500 text-lg ml-1 opacity-50 tracking-normal font-medium">Command Center</span></h2>
-                  <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-[0.3em] mt-0.5">ANAKANJING.SOL Intelligence v2.0</p>
+                  <h2 className="text-2xl font-black tracking-tighter text-white">Panduan <span className="text-emerald-500 text-lg ml-1 opacity-50 tracking-normal font-medium">Intelijen</span></h2>
+                  <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-[0.3em] mt-1">ANAKANJING.SOL Engine v2.0</p>
                 </div>
               </div>
               
@@ -159,7 +159,7 @@ export default function GuideModal({ isOpen, onClose }: GuideModalProps) {
 
             {/* Footer */}
             <div className="relative p-6 border-t border-white/5 bg-zinc-900/20 text-center">
-              <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-[0.4em]">ANAKANJING.SOL &copy; 2026 Intelligence Operations</p>
+              <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-[0.4em]">ANAKANJING.SOL &copy; 2026 Intelligence Engine</p>
             </div>
           </motion.div>
         </div>

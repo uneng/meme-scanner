@@ -3,10 +3,10 @@
 import React, {
   createContext,
   useContext,
-  useState,
   useEffect,
   useCallback,
   useMemo,
+  useState,
 } from "react";
 import type { Coin } from "../types";
 import { UI_CONFIG } from "../config/uiConfig";
@@ -63,6 +63,10 @@ interface AppContextType {
   // Real-time Engine
   turboMode: boolean;
   setTurboMode: (val: boolean) => void;
+  enableSound: boolean;
+  setEnableSound: (val: boolean) => void;
+  enableAutoFavorite: boolean;
+  setEnableAutoFavorite: (val: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -86,6 +90,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     autoCopyThreshold: 85,
     enableAutoCopy: true,
     geminiApiKey: "",
+    enableSound: true,
+    turboMode: false,
+    enableAutoFavorite: false,
   };
 
   const initialPrefs = {
@@ -133,7 +140,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [geminiApiKey, setGeminiApiKey] = useState<string>(
     initialPrefs.geminiApiKey,
   );
-  const [turboMode, setTurboMode] = useState<boolean>(false);
+  const [enableSound, setEnableSound] = useState<boolean>(
+    initialPrefs.enableSound,
+  );
+  const [enableAutoFavorite, setEnableAutoFavorite] = useState<boolean>(
+    initialPrefs.enableAutoFavorite,
+  );
+  const [turboMode, setTurboMode] = useState<boolean>(initialPrefs.turboMode);
 
   // Persist Favorites
   useEffect(() => {
@@ -156,6 +169,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       autoCopyThreshold,
       enableAutoCopy,
       geminiApiKey,
+      enableSound,
+      turboMode,
+      enableAutoFavorite,
     });
   }, [
     minScore,
@@ -171,6 +187,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     autoCopyThreshold,
     enableAutoCopy,
     geminiApiKey,
+    enableSound,
+    turboMode,
+    enableAutoFavorite,
   ]);
 
   const toggleFavorite = useCallback((ca: string) => {
@@ -214,6 +233,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setGeminiApiKey,
       turboMode,
       setTurboMode,
+      enableSound,
+      setEnableSound,
+      enableAutoFavorite,
+      setEnableAutoFavorite,
     }),
     [
       favorites,
@@ -234,6 +257,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       enableAutoCopy,
       geminiApiKey,
       turboMode,
+      enableSound,
+      enableAutoFavorite,
     ],
   );
 

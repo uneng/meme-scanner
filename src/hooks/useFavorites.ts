@@ -21,11 +21,18 @@ export function useFavorites() {
     // We only purge coins that we have "age" data for.
     // useCoinFeed fetches details for all favorites, so they should be in allScoredCoins.
     const expiredCas = allScoredCoins
-      .filter((coin) => currentFavorites.includes(coin.ca) && coin.ageMinutes > UI_CONFIG.MAX_FAVORITE_AGE_MINUTES)
+      .filter((coin) => {
+        if (!currentFavorites.includes(coin.ca)) return false;
+        
+        const isTooOld = coin.ageMinutes > UI_CONFIG.MAX_FAVORITE_AGE_MINUTES;
+        const isTooSmall = coin.mc < UI_CONFIG.MIN_FAVORITE_MCAP;
+        
+        return isTooOld || isTooSmall;
+      })
       .map((coin) => coin.ca);
 
     if (expiredCas.length > 0) {
-      console.log(`[Auto-Purge] Menghapus ${expiredCas.length} koin favorit berumur > 90m`);
+      console.log(`[Auto-Purge] Menghapus ${expiredCas.length} koin favorit (Expired age/mcap)`);
       const nextFavorites = currentFavorites.filter((ca) => !expiredCas.includes(ca));
       setFavorites(nextFavorites);
     }

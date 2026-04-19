@@ -2,25 +2,39 @@
  * Utility to play notification sounds for the application.
  */
 
-// Use a high-quality notification sound URL. 
-// Standard professional UI ping sounds.
-const PING_URL = "https://assets.mixkit.co/active_storage/sfx/2861/2861-preview.mp3";
+// Professional UI sounds for different trading modes
+const SNIPER_URL = "https://assets.mixkit.co/active_storage/sfx/2861/2861-preview.mp3"; // Sharp ping
+const HOLD_URL = "https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"; // Elegant chime
 
-let audioCache: HTMLAudioElement | null = null;
+let sniperAudio: HTMLAudioElement | null = null;
+let holdAudio: HTMLAudioElement | null = null;
 
-export const playNotificationSound = () => {
+const playSound = (audio: HTMLAudioElement | null, url: string, volume: number = 0.4) => {
   try {
-    if (!audioCache) {
-      audioCache = new Audio(PING_URL);
-      audioCache.volume = 0.4; // Subtle volume
+    let activeAudio = audio;
+    if (!activeAudio) {
+      activeAudio = new Audio(url);
+      activeAudio.volume = volume;
     }
     
-    // Reset and play
-    audioCache.currentTime = 0;
-    audioCache.play().catch(err => {
+    activeAudio.currentTime = 0;
+    activeAudio.play().catch(err => {
       console.warn("Audio playback blocked or failed:", err);
     });
+    return activeAudio;
   } catch (err) {
     console.warn("Notification sound error:", err);
+    return null;
   }
 };
+
+export const playSniperSound = () => {
+  sniperAudio = playSound(sniperAudio, SNIPER_URL, 0.5);
+};
+
+export const playHoldSound = () => {
+  holdAudio = playSound(holdAudio, HOLD_URL, 0.4);
+};
+
+// Legacy support
+export const playNotificationSound = playSniperSound;

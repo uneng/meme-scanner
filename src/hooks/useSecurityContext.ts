@@ -110,7 +110,7 @@ export function useSecurityContext() {
    * Called by useCoins whenever filteredCoins changes.
    */
   const queueScans = useCallback(
-    (coins: Coin[], topN: number = 10) => {
+    (coins: Coin[], topN: number = 12, favoriteCas: string[] = []) => {
       // Clear any pending debounce timer
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
 
@@ -120,11 +120,15 @@ export function useSecurityContext() {
         const controller = new AbortController();
         abortRef.current = controller;
 
-        // FILTER: Only scan coins that pass a baseline score (e.g. > 35) 
-        // OR have certain market baseline to avoid wasting public API calls on "trash" coins.
+        // FILTER: 
+        // 1. Koin Favorit wajib diaudit.
+        // 2. Koin utama hanya jika skor > 35 atau vol > 500 (Kembali ke awal).
         const targets = coins
           .slice(0, topN)
-          .filter((c) => !isCacheFresh(c.ca) && (c.score > 35 || c.vol5m > 500));
+          .filter((c) => 
+            !isCacheFresh(c.ca) && 
+            (favoriteCas.includes(c.ca) || c.score > 35 || c.vol5m > 500)
+          );
 
         if (targets.length === 0) return;
 
