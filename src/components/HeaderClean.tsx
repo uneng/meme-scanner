@@ -1,10 +1,11 @@
-import { RefreshCwIcon, SettingsIcon } from './icons/LucideIcons';
+import { RefreshCwIcon, SettingsIcon, HelpCircleIcon } from './icons/LucideIcons';
 import { useAppContext } from '../context/AppContext';
 import type { DataSourceStatus } from '../types';
 
 interface HeaderCleanProps {
   isScanning: boolean;
   onScan: () => void;
+  onShowGuide: () => void;
   dataStatus: DataSourceStatus[];
 }
 
@@ -47,6 +48,7 @@ function StatusChip({ item }: { item: DataSourceStatus }) {
 export default function HeaderClean({
   isScanning,
   onScan,
+  onShowGuide,
   dataStatus,
 }: HeaderCleanProps) {
   const { modalAmount, setModalAmount, exchangeRates } = useAppContext();
@@ -123,6 +125,14 @@ export default function HeaderClean({
                   <RefreshCwIcon className="w-5 h-5" />
                 </>
               )}
+            </button>
+
+            <button
+               onClick={onShowGuide}
+               className="w-10 h-10 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center transition-all active:scale-95 shrink-0"
+               title="Panduan Penggunaan"
+            >
+               <HelpCircleIcon className="w-5 h-5" />
             </button>
 
             <button

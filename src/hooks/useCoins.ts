@@ -54,7 +54,7 @@ const mergeLiveMarketData = (
 
 const mergeLivePumpData = (
   coin: Coin,
-  pumpData: any | null,
+  pumpData: { holder_count?: number; reply_count?: number } | null,
 ): Coin => {
   if (!pumpData) return coin;
   return {
@@ -280,7 +280,7 @@ export function useCoins() {
       setLastMarketRefreshAt(Date.now());
       setMarketRefreshErrorAt(null);
     },
-    [filteredCoinsRef, backtestSummary, securityData, tradingMode],
+    [filteredCoinsRef, backtestSummary, securityData, tradingMode, turboMode],
   );
 
   useEffect(() => {

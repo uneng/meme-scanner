@@ -108,6 +108,7 @@ export const StarIcon: React.FC<StarIconProps> = ({ className, fill = 'none' }) 
     />
   </Icon>
 );
+
 export const ShieldCheckIcon: React.FC<SpecificIconProps> = ({ className }) => (
   <Icon className={className}>
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
@@ -234,16 +235,6 @@ export const MessageSquareIcon: React.FC<SpecificIconProps> = ({ className }) =>
   </Icon>
 );
 
-export const BotIcon: React.FC<SpecificIconProps> = ({ className }) => (
-  <Icon className={className}>
-    <rect x="3" y="11" width="18" height="10" rx="2" />
-    <circle cx="12" cy="5" r="2" />
-    <path d="M12 7v4" />
-    <line x1="8" x2="8" y1="16" y2="16" />
-    <line x1="16" x2="16" y1="16" y2="16" />
-  </Icon>
-);
-
 export const UserIcon: React.FC<SpecificIconProps> = ({ className }) => (
   <Icon className={className}>
     <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
@@ -256,5 +247,45 @@ export const AlertTriangleIcon: React.FC<SpecificIconProps> = ({ className }) =>
     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
     <path d="M12 9v4" />
     <path d="M12 17h.01" />
+  </Icon>
+);
+
+export const HelpCircleIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+    <path d="M12 17h.01" />
+  </Icon>
+);
+
+export const BookOpenIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+  </Icon>
+);
+
+export const SearchIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </Icon>
+);
+
+export const ArrowRightIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
+  </Icon>
+);
+
+export const BotIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="M12 8V4H8" />
+    <rect width="16" height="12" x="4" y="8" rx="2" />
+    <path d="M2 14h2" />
+    <path d="M20 14h2" />
+    <path d="M15 13v2" />
+    <path d="M9 13v2" />
   </Icon>
 );

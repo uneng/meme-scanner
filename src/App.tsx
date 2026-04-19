@@ -14,6 +14,7 @@ const BacktestPanel = lazy(() => import('./components/BacktestPanel'));
 const DetailModalClean = lazy(() => import('./components/DetailModalClean'));
 const PortfolioModalClean = lazy(() => import('./components/PortfolioModalClean'));
 const AiAnalysisModal = lazy(() => import('./components/modal/AiAnalysisModal'));
+const GuideModal = lazy(() => import('./components/modal/GuideModal'));
 
 function PanelFallback({ className = '' }: { className?: string }) {
   return (
@@ -69,6 +70,7 @@ export default function AppShell() {
   } = useModal();
 
   const [showPortfolioModal, setShowPortfolioModal] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const { showBacktest } = useAppContext();
 
   const handleSimulate = () => {
@@ -86,6 +88,7 @@ export default function AppShell() {
             <HeaderClean
               isScanning={isScanning}
               onScan={loadCoins}
+              onShowGuide={() => setShowGuide(true)}
               dataStatus={dataStatus}
             />
           </div>
@@ -211,6 +214,17 @@ export default function AppShell() {
               exchangeRates={exchangeRates}
               modalAmount={modalAmount}
               onClose={() => setShowPortfolioModal(false)}
+            />
+          </Suspense>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showGuide && (
+          <Suspense fallback={<div className="fixed inset-0 z-110 bg-black/90 backdrop-blur-xl" />}>
+            <GuideModal
+              isOpen={showGuide}
+              onClose={() => setShowGuide(false)}
             />
           </Suspense>
         )}
