@@ -204,3 +204,57 @@ export const SparklesIcon: React.FC<SpecificIconProps> = ({ className }) => (
     <path d="M17 19h4" />
   </Icon>
 );
+
+export const Trash2Icon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="M3 6h18" />
+    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+    <line x1="10" x2="10" y1="11" y2="17" />
+    <line x1="14" x2="14" y1="11" y2="17" />
+  </Icon>
+);
+
+export const ZapIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </Icon>
+);
+
+export const SendIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <line x1="22" x2="11" y1="2" y2="13" />
+    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+  </Icon>
+);
+
+export const MessageSquareIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  </Icon>
+);
+
+export const BotIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <rect x="3" y="11" width="18" height="10" rx="2" />
+    <circle cx="12" cy="5" r="2" />
+    <path d="M12 7v4" />
+    <line x1="8" x2="8" y1="16" y2="16" />
+    <line x1="16" x2="16" y1="16" y2="16" />
+  </Icon>
+);
+
+export const UserIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </Icon>
+);
+
+export const AlertTriangleIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
+  </Icon>
+);

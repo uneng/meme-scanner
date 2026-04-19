@@ -28,7 +28,20 @@ export function useCoinFeed(favoritesCas: string[] = []) {
       refTime: number = Date.now(),
       sol: number = solPriceUsd,
     ): Coin => {
-      const ageMinutes = Math.floor((refTime - coin.created_timestamp) / 60000);
+      const diffMs = refTime - coin.created_timestamp;
+      const ageSeconds = Math.floor(diffMs / 1000);
+      const ageMinutes = Math.floor(diffMs / 60000);
+      const ageHours = Math.floor(diffMs / 3600000);
+
+      let displayAge = "Baru saja";
+      if (ageHours > 0) {
+        displayAge = `${ageHours} jam`;
+      } else if (ageMinutes > 0) {
+        displayAge = `${ageMinutes} menit`;
+      } else if (ageSeconds > 0) {
+        displayAge = `${ageSeconds} detik`;
+      }
+
       const virtualSol = coin.virtual_sol_reserves || 0;
       const curveProgress = coin.complete
         ? 100
@@ -52,7 +65,7 @@ export function useCoinFeed(favoritesCas: string[] = []) {
         symbol: coin.symbol || "???",
         image,
         ageMinutes,
-        displayAge: ageMinutes <= 0 ? "Baru saja" : `${ageMinutes} menit`,
+        displayAge,
         mc,
         liq,
         vol5m: coin.volume_5m || 0,

@@ -10,8 +10,12 @@ import {
   MenuIcon,
   ChevronRightIcon,
   CopyIcon,
+  Trash2Icon,
+  ZapIcon,
 } from "./icons/LucideIcons";
 import { useAppContext } from "../context/AppContext";
+import { chatStorage } from "../utils/chatStorage";
+import ConfirmModal from "./modal/ConfirmModal";
 
 type SidebarContentProps = {
   minScore: number;
@@ -34,6 +38,8 @@ type SidebarContentProps = {
   setEnableAutoCopy: (v: boolean) => void;
   geminiApiKey: string;
   setGeminiApiKey: (key: string) => void;
+  turboMode: boolean;
+  setTurboMode: (v: boolean) => void;
 };
 
 function SidebarContent({
@@ -57,9 +63,22 @@ function SidebarContent({
   setEnableAutoCopy,
   geminiApiKey,
   setGeminiApiKey,
+  turboMode,
+  setTurboMode,
 }: SidebarContentProps) {
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const handleClearAllHistory = () => {
+    setShowConfirm(true);
+  };
+
+  const confirmClearAll = () => {
+    chatStorage.clearAll();
+    setShowConfirm(false);
+  };
   return (
-    <div className="flex flex-col h-full overflow-y-auto px-6 py-8 custom-scrollbar">
+    <div className="flex flex-col h-full overflow-y-auto px-6 py-8 custom-scrollbar relative">
+      <div className="absolute inset-0 bg-linear-to-b from-emerald-500/5 to-transparent pointer-events-none" />
       {/* Brand / Logo Area */}
       <div className="mb-10">
         <h1 className="text-xl font-black tracking-tighter text-white flex items-center gap-2">
@@ -184,6 +203,14 @@ function SidebarContent({
                 active: hideDuplicates,
                 toggle: () => setHideDuplicates(!hideDuplicates),
                 color: "text-blue-400",
+              },
+              {
+                id: "turbo",
+                label: "Turbo Polling",
+                icon: ZapIcon,
+                active: turboMode,
+                toggle: () => setTurboMode(!turboMode),
+                color: "text-emerald-400",
               },
             ].map((item) => (
               <button
@@ -334,12 +361,20 @@ function SidebarContent({
             
             {geminiApiKey && (
               <div className="px-3 py-2 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                <p className="text-[9px] text-blue-400 font-bold flex items-center gap-1.5">
+                <div className="text-[9px] text-blue-400 font-bold flex items-center gap-1.5">
                   <div className="w-1 h-1 rounded-full bg-blue-400" />
-                  Gemini Flash 2.0 Aktif
-                </p>
+                  Gemini Flash 2.5 Aktif
+                </div>
               </div>
             )}
+
+            <button
+              onClick={handleClearAllHistory}
+              className="w-full mt-2 flex items-center gap-2 px-3 py-2 bg-red-500/5 hover:bg-red-500/10 border border-red-500/10 text-red-500 text-[9px] font-bold uppercase tracking-widest rounded-xl transition-all group"
+            >
+              <Trash2Icon className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
+              Reset Semua Chat AI
+            </button>
           </div>
         </div>
       </div>
@@ -359,6 +394,16 @@ function SidebarContent({
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={showConfirm}
+        title="Wipe Semua Chat?"
+        message="Seluruh riwayat chat AI untuk semua koin akan dihapus secara total dari penyimpanan lokal Anda. Tindakan ini tidak bisa dibatalkan."
+        confirmText="Hapus Segalanya"
+        cancelText="Batal"
+        onConfirm={confirmClearAll}
+        onCancel={() => setShowConfirm(false)}
+      />
     </div>
   );
 }
@@ -385,6 +430,8 @@ export function SidebarFilters() {
     setEnableAutoCopy,
     geminiApiKey,
     setGeminiApiKey,
+    turboMode,
+    setTurboMode,
   } = useAppContext();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -414,6 +461,8 @@ export function SidebarFilters() {
           setEnableAutoCopy={setEnableAutoCopy}
           geminiApiKey={geminiApiKey}
           setGeminiApiKey={setGeminiApiKey}
+          turboMode={turboMode}
+          setTurboMode={setTurboMode}
         />
       </aside>
 
@@ -476,6 +525,8 @@ export function SidebarFilters() {
                 setEnableAutoCopy={setEnableAutoCopy}
                 geminiApiKey={geminiApiKey}
                 setGeminiApiKey={setGeminiApiKey}
+                turboMode={turboMode}
+                setTurboMode={setTurboMode}
               />
             </motion.div>
           </>

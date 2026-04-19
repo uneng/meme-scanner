@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { getBulkDexscreenerDataClient } from "../api/dexscreenerClient";
+import { getBulkCoinDetailsClient } from "../api/pumpfunClient";
 import {
   calculateLongTermScore,
   calculateWinRate,
@@ -15,6 +16,7 @@ import type {
   BacktestResults,
 } from "../types";
 import { useAppContext } from "../context/AppContext";
+import { playNotificationSound } from "../utils/audioUtils";
 
 // Import our new specialized hooks
 import { useFavorites } from "./useFavorites";
@@ -47,6 +49,18 @@ const mergeLiveMarketData = (
     vol5m: Math.floor(dexsData.volume5m || coin.vol5m || 0),
     priceChange5m: dexsData.priceChange5m ?? coin.priceChange5m ?? null,
     isGraduated: Boolean(dexsData.isGraduated || coin.isGraduated),
+  };
+};
+
+const mergeLivePumpData = (
+  coin: Coin,
+  pumpData: any | null,
+): Coin => {
+  if (!pumpData) return coin;
+  return {
+    ...coin,
+    holders: pumpData.holder_count ?? coin.holders,
+    replyCount: pumpData.reply_count ?? coin.replyCount,
   };
 };
 
@@ -104,6 +118,8 @@ export function useCoins() {
   >(new Map());
   const coinsRef = useRef<Coin[]>([]);
   const prevHoldersRef = useRef<Map<string, number>>(new Map());
+
+  const [turboMode, setTurboMode] = useState(false);
 
   const {
     tradingMode,
@@ -180,6 +196,13 @@ export function useCoins() {
         );
       });
 
+      const prevTopScore = Math.max(...coinsRef.current.map(c => c.score), 0);
+      const newTopScore = Math.max(...scored.map(c => c.score), 0);
+      
+      if (turboMode && newTopScore > 85 && newTopScore > prevTopScore) {
+        playNotificationSound();
+      }
+
       setCoins(scored);
       setHolderTrends(newTrends);
       coinsRef.current = scored;
@@ -225,15 +248,27 @@ export function useCoins() {
       if (!targets.length) return;
 
       const targetCas = targets.map((t) => t.ca);
-      const updatesByCa = await getBulkDexscreenerDataClient(targetCas);
+      
+      // Fetch Dexscreener and Pump.fun details in parallel
+      const [updatesByCa, pumpUpdatesByCa] = await Promise.all([
+        getBulkDexscreenerDataClient(targetCas),
+        getBulkCoinDetailsClient(targetCas, { bypassCache: turboMode })
+      ]);
 
-      if (Object.keys(updatesByCa).length === 0) return;
+      if (Object.keys(updatesByCa).length === 0 && Object.keys(pumpUpdatesByCa).length === 0) return;
 
       const rescoredCoins = coinsRef.current.map((coin) => {
         const dexsData = updatesByCa[coin.ca];
-        if (!dexsData) return coin;
+        const pumpData = pumpUpdatesByCa[coin.ca];
+        
+        if (!dexsData && !pumpData) return coin;
+
+        let updatedCoin = coin;
+        if (dexsData) updatedCoin = mergeLiveMarketData(updatedCoin, dexsData);
+        if (pumpData) updatedCoin = mergeLivePumpData(updatedCoin, pumpData);
+
         return scoreCoin(
-          mergeLiveMarketData(coin, dexsData),
+          updatedCoin,
           backtestSummary,
           tradingMode,
           securityData.get(coin.ca),
@@ -251,26 +286,26 @@ export function useCoins() {
   useEffect(() => {
     if (!coins.length) return undefined;
 
-    // Loop 1: FAST (Top 5 Coins every 15s)
+    // Loop 1: FAST (Top 5 Coins every 15s, or 5s in Turbo)
     const fastInterval = setInterval(() => {
       refreshPrioritizedMetrics(5, 0).catch((err) => {
         setMarketRefreshErrorAt(Date.now());
         console.warn("Fast refresh failed:", err);
       });
-    }, 15000);
+    }, turboMode ? 5000 : 15000);
 
-    // Loop 2: SLOW (Next 15 Coins every 45s)
+    // Loop 2: SLOW (Next 15 Coins every 45s, or 15s in Turbo)
     const slowInterval = setInterval(() => {
       refreshPrioritizedMetrics(15, 5).catch((err) => {
         console.warn("Slow refresh failed:", err);
       });
-    }, 45000);
+    }, turboMode ? 15000 : 45000);
 
     return () => {
       clearInterval(fastInterval);
       clearInterval(slowInterval);
     };
-  }, [coins.length, refreshPrioritizedMetrics]);
+  }, [coins.length, refreshPrioritizedMetrics, turboMode]);
 
   // Effect: Queue background security scans whenever top visible coins change
   useEffect(() => {
@@ -408,6 +443,8 @@ export function useCoins() {
     holderTrends,
     dataStatus,
     getSecurityForCoin,
+    turboMode,
+    setTurboMode,
   };
 }
 

@@ -59,6 +59,10 @@ interface AppContextType {
   // AI Settings
   geminiApiKey: string;
   setGeminiApiKey: (key: string) => void;
+
+  // Real-time Engine
+  turboMode: boolean;
+  setTurboMode: (val: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -129,6 +133,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [geminiApiKey, setGeminiApiKey] = useState<string>(
     initialPrefs.geminiApiKey,
   );
+  const [turboMode, setTurboMode] = useState<boolean>(false);
 
   // Persist Favorites
   useEffect(() => {
@@ -207,6 +212,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setEnableAutoCopy,
       geminiApiKey,
       setGeminiApiKey,
+      turboMode,
+      setTurboMode,
     }),
     [
       favorites,
@@ -226,6 +233,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       autoCopyThreshold,
       enableAutoCopy,
       geminiApiKey,
+      turboMode,
     ],
   );
 

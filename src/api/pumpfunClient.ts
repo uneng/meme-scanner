@@ -50,32 +50,59 @@ export const getCoinFeedClient = async ({
 
 export const getCoinDetailClient = async (
   mint: string,
-  { signal }: { signal?: AbortSignal } = {},
+  { signal, bypassCache = false }: { signal?: AbortSignal; bypassCache?: boolean } = {},
 ): Promise<PumpFunCoin | null> => {
   const key = `pumpfun_detail_${mint}`;
+  
+  const fetchFn = async () => {
+    try {
+      const res = await fetchWithRetry(
+        getApiUrl("pumpfun", `/coins/${mint}`),
+        {
+          signal,
+          retries: 2,
+          backoff: 800,
+        },
+      );
+      if (!res.ok) return null;
+      return res.json();
+    } catch (error: unknown) {
+      const e = error as Error;
+      if ((e as { name?: string })?.name === "AbortError") throw e;
+      console.error("Detail fetch gagal:", e);
+      return null;
+    }
+  };
+
+  if (bypassCache) return fetchFn();
+
   return getCached(
     key,
-    async () => {
-      try {
-        const res = await fetchWithRetry(
-          getApiUrl("pumpfun", `/coins/${mint}`),
-          {
-            signal,
-            retries: 2,
-            backoff: 800,
-          },
-        );
-        if (!res.ok) return null;
-        return res.json();
-      } catch (error: unknown) {
-        const e = error as Error;
-        if ((e as { name?: string })?.name === "AbortError") throw e;
-        console.error("Detail fetch gagal:", e);
-        return null;
-      }
-    },
+    fetchFn,
     60000,
   ); // Cache for 60 seconds
+};
+
+/**
+ * Fetches details for multiple coins in parallel. 
+ * Useful for real-time holder count synchronization.
+ */
+export const getBulkCoinDetailsClient = async (
+  mints: string[],
+  { signal, bypassCache = false }: { signal?: AbortSignal; bypassCache?: boolean } = {},
+): Promise<Record<string, PumpFunCoin>> => {
+  if (mints.length === 0) return {};
+
+  const details = await Promise.all(
+    mints.map((mint) => getCoinDetailClient(mint, { signal, bypassCache })),
+  );
+
+  const result: Record<string, PumpFunCoin> = {};
+  details.forEach((d) => {
+    if (d) result[d.mint] = d;
+  });
+
+  return result;
 };
 
 export const getTopHoldersClient = async (

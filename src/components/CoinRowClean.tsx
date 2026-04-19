@@ -60,26 +60,26 @@ export default React.memo(function CoinRowClean({
   const isSecurityFresh = securityAgeMs !== null && securityAgeMs < 5 * 60 * 1000;
 
   const securityBadge = !securityData
-    ? { label: 'SCAN', className: 'bg-zinc-800/70 text-zinc-300 border-zinc-700/70' }
+    ? { label: 'SCAN', className: 'bg-zinc-800/70 text-zinc-400 border-zinc-700/70' }
     : securityData.securityReport === null
       ? { label: isSecurityFresh ? 'LIMITED' : 'STALE', className: 'bg-amber-500/10 text-amber-300 border-amber-500/20' }
       : isSecurityFresh
-        ? { label: 'AUDIT', className: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20' }
+        ? { label: 'AUDITED', className: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shadow-[0_0_8px_rgba(16,185,129,0.1)]' }
         : { label: 'OLD', className: 'bg-orange-500/10 text-orange-300 border-orange-500/20' };
 
   return (
     <motion.tr
       layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.2, ease: 'easeOut' }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
       onClick={() => onRowClick(coin)}
       className={`hover:bg-zinc-800/40 cursor-pointer transition-all border-b border-zinc-900/50 last:border-0 group relative ${
         tradingMode === 'hold' ? 'hover:border-yellow-500/20' : 'hover:border-emerald-500/20'
       } ${
         coin.score >= 85 
-          ? 'bg-emerald-500/5 shadow-[inset_0_0_20px_rgba(16,185,129,0.05)] after:absolute after:inset-0 after:shadow-[0_0_15px_rgba(16,185,129,0.1)] after:pointer-events-none' 
+          ? 'bg-emerald-500/5 shadow-[inset_0_0_50px_rgba(16,185,129,0.02)] after:absolute after:inset-0 after:shadow-[0_0_20px_rgba(16,185,129,0.08)] after:pointer-events-none' 
           : ''
       } ${isAnalyzing ? 'animate-pulse bg-blue-500/5 border-blue-500/20' : ''}`}
     >
@@ -137,15 +137,20 @@ export default React.memo(function CoinRowClean({
                   RUG
                 </span>
               )}
-              {securityData?.isDevOut && (
-                <span className="text-[9px] px-2 py-0.5 rounded-md uppercase font-black bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  CTO
-                </span>
+              {(coin.riskFlags || []).length > 0 && (
+                <div className="flex items-center gap-1 px-1.5 py-1 bg-zinc-900/80 rounded-lg border border-zinc-800">
+                  {coin.riskFlags?.map((f, idx) => (
+                    <div 
+                      key={idx} 
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        f.severity === 'high' ? 'bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.5)]' : 
+                        f.severity === 'medium' ? 'bg-amber-400' : 'bg-zinc-600'
+                      }`} 
+                      title={f.label} 
+                    />
+                  ))}
+                </div>
               )}
-
-              {(coin.riskFlags || []).slice(0, 3).map((f) => (
-                <div key={f.label} className={`w-1 h-1 rounded-full ${f.severity === 'high' ? 'bg-red-500' : 'bg-amber-400'}`} title={f.label} />
-              ))}
 
               {(coin.twitterUrl || coin.telegramUrl) && (
                 <div className="flex items-center gap-1.5 ml-1 border-l border-zinc-800 pl-2">
@@ -245,7 +250,8 @@ export default React.memo(function CoinRowClean({
       </td>
 
       <td className={`py-3.5 text-[11px] transition-colors ${tradingMode === 'hold' ? 'bg-yellow-500/5' : ''}`}>
-        <span className={`font-mono ${isNew ? 'text-sky-400 font-bold' : 'text-zinc-500'}`}>
+        <span className={`font-mono ${isNew ? 'text-sky-400 font-bold' : 'text-zinc-500'} flex items-center gap-1`}>
+          {isNew && <div className="w-1 h-1 rounded-full bg-sky-400 animate-pulse" />}
           {coin.displayAge}
         </span>
       </td>
@@ -282,10 +288,10 @@ export default React.memo(function CoinRowClean({
       <td className="py-3.5 text-right font-mono text-zinc-400 text-xs hidden lg:table-cell">${(coin.liq / 1000).toFixed(1)}K</td>
 
       <td className="py-3.5 text-center">
-        <div className={`inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl font-mono text-lg sm:text-xl font-black transition-all border ${
-          coin.score >= 80 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' :
-          coin.score >= 70 ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' :
-          'bg-zinc-900 border-zinc-800 text-zinc-500'
+        <div className={`inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-2xl font-mono text-lg sm:text-xl font-black transition-all border ${
+          coin.score >= 80 ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.1)]' :
+          coin.score >= 70 ? 'bg-amber-500/10 border-amber-500/40 text-amber-400' :
+          'bg-zinc-900/80 border-zinc-800 text-zinc-600'
         }`}>
           {coin.score}
         </div>
