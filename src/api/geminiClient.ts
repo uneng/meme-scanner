@@ -100,8 +100,14 @@ export async function analyzeCoinWithGemini(
         starRating: 3,
       };
     }
-  } catch (err) {
+  } catch (err: any) {
     console.error("Gemini AI Analysis Error:", err);
+    if (err?.message?.toLowerCase().includes("quota") || err?.status === 429 || err?.status === 403) {
+      return {
+        summary: "[ERROR] Quota API Gemini Habis. Silakan cek billing di Google AI Studio atau gunakan kunci API lain.",
+        starRating: 0,
+      };
+    }
     return null;
   }
 }
@@ -140,8 +146,12 @@ export async function chatWithGemini(
 
     const result = await chat.sendMessage(newMessage);
     return result.response.text();
-  } catch (err) {
+  } catch (err: any) {
     console.error("Gemini Chat Error:", err);
+    const msg = err?.message?.toLowerCase() || "";
+    if (msg.includes("quota") || err?.status === 429 || err?.status === 403) {
+      return "⚠️ Kuota API Gemini Anda telah habis atau dibatasi (Rate Limit). Silakan ganti API Key di Sidebar atau tunggu beberapa menit sebelum mencoba lagi.";
+    }
     return "Maaf, terjadi kesalahan saat menghubungi AI. Coba lagi nanti.";
   }
 }

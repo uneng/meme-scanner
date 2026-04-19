@@ -197,6 +197,7 @@ export default function AppShell() {
               isLoading={isAiLoading}
               apiKey={geminiApiKey}
               onClose={hideModal}
+              onStartAnalysis={showAiDetail}
             />
           </Suspense>
         )}

@@ -22,6 +22,7 @@ interface AiAnalysisModalProps {
   isLoading: boolean;
   apiKey: string;
   onClose: () => void;
+  onStartAnalysis?: (coin: Coin) => void;
 }
 
 export default function AiAnalysisModal({
@@ -31,6 +32,7 @@ export default function AiAnalysisModal({
   isLoading: initialLoading,
   apiKey,
   onClose,
+  onStartAnalysis,
 }: AiAnalysisModalProps) {
   // Initial messages setup
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
@@ -185,10 +187,21 @@ AI Confidence Rating: ${starRating}/5
         >
           <AnimatePresence initial={false}>
             {messages.length === 0 && !initialLoading && (
-              <div className="h-full flex flex-col items-center justify-center text-center opacity-30 px-12">
-                 <MessageSquareIcon className="w-16 h-16 mb-4" />
-                 <h3 className="text-sm font-black uppercase tracking-widest">Belum Ada Analisis</h3>
-                 <p className="text-xs font-bold leading-relaxed">Klik 'Intel Analysis' di tabel untuk memulai scan mendalam.</p>
+              <div className="h-full flex flex-col items-center justify-center text-center px-12 space-y-6">
+                 <div className="w-20 h-20 bg-blue-500/10 rounded-full flex items-center justify-center text-blue-500 animate-pulse">
+                    <MessageSquareIcon className="w-10 h-10 shadow-[0_0_20px_rgba(59,130,246,0.3)]" />
+                 </div>
+                 <div>
+                   <h3 className="text-lg font-black uppercase tracking-widest text-white mb-2">Belum Ada Analisis</h3>
+                   <p className="text-xs text-zinc-500 font-bold leading-relaxed max-w-xs mx-auto">Klik tombol di bawah untuk memanggil AI Gemini membedah koin ini.</p>
+                 </div>
+                 <button
+                   onClick={() => onStartAnalysis?.(coin)}
+                   className="flex items-center gap-3 px-8 py-4 bg-linear-to-r from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white rounded-2xl shadow-xl shadow-blue-500/20 transition-all active:scale-95 group"
+                 >
+                   <SparklesIcon className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+                   <span className="text-sm font-black uppercase tracking-widest">Mulai Analisis Sekarang</span>
+                 </button>
               </div>
             )}
 
