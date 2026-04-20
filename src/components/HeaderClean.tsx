@@ -70,7 +70,7 @@ export default function HeaderClean({
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-pulse" />
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
               </span>
-              SOLANA | REAL-TIME | 0-90 MENIT | AUTO 60 DETIK
+              SOLANA | REAL-TIME | 0-90 MENIT | AUTO 45 DETIK
             </p>
           </div>
         </div>

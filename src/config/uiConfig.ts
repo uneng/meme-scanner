@@ -30,7 +30,7 @@ export const UI_CONFIG = {
   
   // Table
   ROWS_PER_PAGE: 15,
-  AUTO_REFRESH_INTERVAL_MS: 60000,
+  AUTO_REFRESH_INTERVAL_MS: 45000,
   LIVE_METRICS_POLL_MS: 30000,
   
   // Favorites

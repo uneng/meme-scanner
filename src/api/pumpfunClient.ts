@@ -115,35 +115,40 @@ export const getTopHoldersClient = async (
     async () => {
       try {
         // Stage 1: Try Advanced API (includes rich data like SOL balance)
-        let res = await fetchWithRetry(
-          getApiUrl(
-            "pumpfunAdvanced",
-            `/coins/top-holders-and-sol-balance/${ca}`,
-          ),
-          { signal, retries: 1, backoff: 500 }, // Fast retry for stage 1
-        );
+        let res: Response | null = null;
+        try {
+          res = await fetchWithRetry(
+            getApiUrl(
+              "pumpfunAdvanced",
+              `/coins/top-holders-and-sol-balance/${ca}`,
+            ),
+            { 
+              signal, 
+              retries: 0, 
+              timeout: 4000, 
+            }, 
+          );
+        } catch (error) {
+          console.warn(`[API] Advanced holders timeout/error for ${ca}. Switching to Frontend API...`);
+        }
 
         let data;
         let rawHolders: unknown[] = [];
 
-        if (res.ok) {
+        if (res && res.ok) {
           data = await res.json();
           rawHolders = data?.topHolders || [];
         } else {
-          // Stage 2: Fallback to Stable Frontend API if Advanced API fails (404/etc)
-          console.warn(
-            `[API] Advanced holders 404 for ${ca}, falling back to Frontend API...`,
-          );
-          res = await fetchWithRetry(
+          // Stage 2: Fallback to Stable Frontend API
+          const fallbackRes = await fetchWithRetry(
             getApiUrl("pumpfun", `/balances/${ca}?limit=50&offset=0`),
             { signal, retries: 2, backoff: 1000 },
           );
 
-          if (!res.ok)
+          if (!fallbackRes.ok)
             return { topHolderPercent: 0, top10Percent: 0, holders: [] };
 
-          data = await res.json();
-          // Frontend API might return array directly or wrapped
+          data = await fallbackRes.json();
           rawHolders = Array.isArray(data) ? data : data?.balances || [];
         }
 
