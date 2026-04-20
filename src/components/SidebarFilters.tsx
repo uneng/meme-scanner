@@ -14,6 +14,7 @@ import {
   ZapIcon,
   Volume2Icon,
   VolumeXIcon,
+  BriefcaseIcon,
 } from "./icons/LucideIcons";
 import { useAppContext } from "../context/AppContext";
 import { chatStorage } from "../utils/chatStorage";
@@ -46,6 +47,8 @@ type SidebarContentProps = {
   setEnableSound: (v: boolean) => void;
   enableAutoFavorite: boolean;
   setEnableAutoFavorite: (v: boolean) => void;
+  showPositionsOnly: boolean;
+  setShowPositionsOnly: (v: boolean) => void;
 };
 
 function SidebarContent({
@@ -75,6 +78,8 @@ function SidebarContent({
   setEnableSound,
   enableAutoFavorite,
   setEnableAutoFavorite,
+  showPositionsOnly,
+  setShowPositionsOnly,
 }: SidebarContentProps) {
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -197,6 +202,14 @@ function SidebarContent({
                 active: showFavoritesOnly,
                 toggle: () => setShowFavoritesOnly(!showFavoritesOnly),
                 color: "text-yellow-400",
+              },
+              {
+                id: "pos",
+                label: "Hanya Posisi Aktif",
+                icon: BriefcaseIcon,
+                active: showPositionsOnly,
+                toggle: () => setShowPositionsOnly(!showPositionsOnly),
+                color: "text-emerald-400",
               },
               {
                 id: "ana",
@@ -472,6 +485,8 @@ export function SidebarFilters() {
     setEnableSound,
     enableAutoFavorite,
     setEnableAutoFavorite,
+    showPositionsOnly,
+    setShowPositionsOnly,
   } = useAppContext();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -507,6 +522,8 @@ export function SidebarFilters() {
           setEnableSound={setEnableSound}
           enableAutoFavorite={enableAutoFavorite}
           setEnableAutoFavorite={setEnableAutoFavorite}
+          showPositionsOnly={showPositionsOnly}
+          setShowPositionsOnly={setShowPositionsOnly}
         />
       </aside>
 
@@ -575,6 +592,8 @@ export function SidebarFilters() {
                 setEnableSound={setEnableSound}
                 enableAutoFavorite={enableAutoFavorite}
                 setEnableAutoFavorite={setEnableAutoFavorite}
+                showPositionsOnly={showPositionsOnly}
+                setShowPositionsOnly={setShowPositionsOnly}
               />
             </motion.div>
           </>

@@ -92,8 +92,9 @@ export default function DetailModalClean({
   onCopyContract,
   onSimulate,
 }: DetailModalCleanProps) {
-  const { favorites, toggleFavorite } = useAppContext();
+  const { favorites, toggleFavorite, positions, togglePosition } = useAppContext();
   const isFavorite = favorites.includes(coin.ca);
+  const isPosition = positions.includes(coin.ca);
   const chartStatus: DataSourceStatus = {
     key: 'chart',
     label: 'Chart',
@@ -149,6 +150,8 @@ export default function DetailModalClean({
           coin={coin}
           isFavorite={isFavorite}
           onToggleFavorite={toggleFavorite}
+          isPosition={isPosition}
+          onTogglePosition={togglePosition}
           onClose={onClose}
           modalDexsData={modalDexsData}
         />

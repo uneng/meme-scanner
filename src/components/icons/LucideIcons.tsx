@@ -305,3 +305,17 @@ export const VolumeXIcon: React.FC<SpecificIconProps> = ({ className }) => (
     <line x1="16" x2="22" y1="9" y2="15" />
   </Icon>
 );
+
+interface FilledIconProps extends SpecificIconProps {
+  fill?: string;
+}
+
+export const BriefcaseIcon: React.FC<FilledIconProps> = ({ className, fill = 'none' }) => (
+  <Icon className={className}>
+    <rect 
+      width="20" height="14" x="2" y="7" rx="2" ry="2" 
+      fill={fill === 'currentColor' ? 'currentColor' : fill}
+    />
+    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+  </Icon>
+);

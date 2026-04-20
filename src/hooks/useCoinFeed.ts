@@ -14,7 +14,7 @@ interface FeedResult {
   hasMore: boolean;
 }
 
-export function useCoinFeed(favoritesCas: string[] = []) {
+export function useCoinFeed(favoritesCas: string[] = [], positionsCas: string[] = []) {
   const { exchangeRates } = useAppContext();
   // Use live SOL price, fallback to safe default if not yet loaded
   const solPriceUsd =
@@ -113,11 +113,14 @@ export function useCoinFeed(favoritesCas: string[] = []) {
     let processed = data.map((c) => standardize(c, refTime, solPriceUsd));
 
     const presentCas = new Set(processed.map((c) => c.ca));
-    const missingFavorites = favoritesCas.filter((ca) => !presentCas.has(ca));
+    
+    // Combine Favorites and Positions for required syncing
+    const requiredCas = Array.from(new Set([...favoritesCas, ...positionsCas]));
+    const missingCas = requiredCas.filter((ca) => !presentCas.has(ca));
 
-    if (missingFavorites.length > 0) {
+    if (missingCas.length > 0) {
       const missingData = await Promise.all(
-        missingFavorites.map((ca) => getCoinDetailClient(ca)),
+        missingCas.map((ca) => getCoinDetailClient(ca)),
       );
       const standardizedMissing = missingData
         .filter((d): d is PumpFunCoin => d !== null)
@@ -172,6 +175,7 @@ export function useCoinFeed(favoritesCas: string[] = []) {
     queryKey: [
       "coinFeed",
       favoritesCas.join(","),
+      positionsCas.join(","),
       page,
       Math.round(solPriceUsd),
     ],

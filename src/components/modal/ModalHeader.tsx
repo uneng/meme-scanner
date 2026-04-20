@@ -1,4 +1,4 @@
-import { XIcon, StarIcon } from '../icons/LucideIcons';
+import { XIcon, StarIcon, BriefcaseIcon } from '../icons/LucideIcons';
 import type { Coin, DexscreenerData } from '../../types';
 import { UI_CONFIG } from '../../config/uiConfig';
 
@@ -6,6 +6,8 @@ interface ModalHeaderProps {
   coin: Coin;
   isFavorite: boolean;
   onToggleFavorite: (ca: string) => void;
+  isPosition: boolean;
+  onTogglePosition: (ca: string) => void;
   onClose: () => void;
   modalDexsData: DexscreenerData | null;
 }
@@ -14,6 +16,8 @@ export function ModalHeader({
   coin,
   isFavorite,
   onToggleFavorite,
+  isPosition,
+  onTogglePosition,
   onClose,
   modalDexsData,
 }: ModalHeaderProps) {
@@ -78,6 +82,17 @@ export function ModalHeader({
         </div>
       </div>
       <div className="flex items-center gap-2">
+        <button
+          onClick={() => onTogglePosition(coin.ca)}
+          className={`p-2.5 rounded-2xl transition-all active:scale-90 ${
+            isPosition
+              ? 'bg-emerald-500 text-black shadow-lg hover:shadow-emerald-500/20'
+              : 'bg-zinc-800 text-zinc-500 hover:text-emerald-400 hover:bg-zinc-700'
+          }`}
+          title={isPosition ? 'Hapus dari Posisi Saya' : 'Arsipkan ke Posisi Saya'}
+        >
+          <BriefcaseIcon className="w-5 h-5 sm:w-6 sm:h-6" fill={isPosition ? 'currentColor' : 'none'} />
+        </button>
         <button
           onClick={() => onToggleFavorite(coin.ca)}
           className={`p-2.5 rounded-2xl transition-all active:scale-90 ${

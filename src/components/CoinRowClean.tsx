@@ -14,6 +14,7 @@ interface CoinRowCleanProps {
   holderTrend?: 'up' | 'down' | 'flat';
   onAiClick: (coin: Coin) => void;
   isAnalyzing?: boolean;
+  isPosition: boolean;
 }
 
 export default React.memo(function CoinRowClean({
@@ -26,6 +27,7 @@ export default React.memo(function CoinRowClean({
   holderTrend,
   onAiClick,
   isAnalyzing,
+  isPosition,
 }: CoinRowCleanProps) {
   const [isCopied, setIsCopied] = useState(false);
   const scannedAt = securityData?.scannedAt ?? null;
@@ -135,6 +137,11 @@ export default React.memo(function CoinRowClean({
               {rugStatus === 'Danger' && (
                 <span className="text-[9px] px-2 py-0.5 rounded-md uppercase font-black bg-red-500/10 text-red-400 border border-red-500/20">
                   RUG
+                </span>
+              )}
+              {isPosition && (
+                <span className="text-[10px] px-2 py-0.5 rounded-md uppercase font-black bg-emerald-500 text-black border border-emerald-400 animate-pulse">
+                  💰 POSISI
                 </span>
               )}
               {(coin.riskFlags || []).length > 0 && (
@@ -312,6 +319,7 @@ export default React.memo(function CoinRowClean({
     prev.coin.curveProgress === next.coin.curveProgress &&
     prev.tradingMode === next.tradingMode &&
     prev.isFavorite === next.isFavorite &&
+    prev.isPosition === next.isPosition &&
     prev.holderTrend === next.holderTrend &&
     prev.securityData?.scannedAt === next.securityData?.scannedAt
   );

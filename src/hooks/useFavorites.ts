@@ -14,7 +14,7 @@ export function useFavorites() {
   /**
    * Remove coins that are older than the configured limit (default 90m)
    */
-  const purgeOldFavorites = useCallback((allScoredCoins: Coin[]) => {
+  const purgeOldFavorites = useCallback((allScoredCoins: Coin[], currentPositions: string[] = []) => {
     const currentFavorites = favoritesRef.current;
     if (currentFavorites.length === 0) return;
 
@@ -24,6 +24,9 @@ export function useFavorites() {
       .filter((coin) => {
         if (!currentFavorites.includes(coin.ca)) return false;
         
+        // JANGAN hapus jika koin ada dalam daftar "POSISI SAYA"
+        if (currentPositions.includes(coin.ca)) return false;
+
         const isTooOld = coin.ageMinutes > UI_CONFIG.MAX_FAVORITE_AGE_MINUTES;
         const isTooSmall = coin.mc < UI_CONFIG.MIN_FAVORITE_MCAP;
         

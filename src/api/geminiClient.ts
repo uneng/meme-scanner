@@ -29,7 +29,7 @@ Data yang akan Anda terima meliputi:
 
 Output pertama Anda HARUS berupa JSON dengan format:
 {
-  "summary": "Analisis terstruktur dengan bagian [PENGAKUAN] dan [PERINGATAN] dalam Bahasa Indonesia. Maksimum 4 kalimat.",
+  "summary": "Analisis terstruktur dengan bagian [PENGAKUAN] dan [PERINGATAN] dalam Bahasa Indonesia. Maksimum 5 kalimat.",
   "starRating": (angka 1 sampai 5 berdasarkan kepercayaan Anda dari sisi 'safeness' dan 'potential')
 }
 

@@ -28,7 +28,13 @@ interface AppContextType {
   setModalAmount: (amount: number) => void;
   exchangeRates: ExchangeRates;
   exchangeStatus: DataSourceStatus;
-  // solPriceUsd is derivable from exchangeRates.solPriceUsd
+
+  // Positions (Bought coins)
+  positions: string[];
+  setPositions: (positions: string[]) => void;
+  togglePosition: (ca: string) => void;
+  showPositionsOnly: boolean;
+  setShowPositionsOnly: (show: boolean) => void;
 
   // Filters
   minScore: number;
@@ -93,6 +99,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     enableSound: true,
     turboMode: false,
     enableAutoFavorite: false,
+    showPositionsOnly: false,
   };
 
   const initialPrefs = {
@@ -148,10 +155,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   );
   const [turboMode, setTurboMode] = useState<boolean>(initialPrefs.turboMode);
 
+  const [positions, setPositions] = useState<string[]>(() =>
+    storage.get("positions_cas", []),
+  );
+  const [showPositionsOnly, setShowPositionsOnly] = useState<boolean>(
+    initialPrefs.showPositionsOnly,
+  );
+
   // Persist Favorites
   useEffect(() => {
     storage.set("favorites_cas", favorites);
   }, [favorites]);
+
+  // Persist Positions
+  useEffect(() => {
+    storage.set("positions_cas", positions);
+  }, [positions]);
 
   // Persist Preferences
   useEffect(() => {
@@ -172,6 +191,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       enableSound,
       turboMode,
       enableAutoFavorite,
+      showPositionsOnly,
     });
   }, [
     minScore,
@@ -190,10 +210,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     enableSound,
     turboMode,
     enableAutoFavorite,
+    showPositionsOnly,
   ]);
 
   const toggleFavorite = useCallback((ca: string) => {
     setFavorites((prev) =>
+      prev.includes(ca) ? prev.filter((f) => f !== ca) : [...prev, ca],
+    );
+  }, []);
+
+  const togglePosition = useCallback((ca: string) => {
+    setPositions((prev) =>
       prev.includes(ca) ? prev.filter((f) => f !== ca) : [...prev, ca],
     );
   }, []);
@@ -207,6 +234,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setModalAmount,
       exchangeRates,
       exchangeStatus,
+      positions,
+      setPositions,
+      togglePosition,
+      showPositionsOnly,
+      setShowPositionsOnly,
       minScore,
       setMinScore,
       searchTerm,
@@ -244,6 +276,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       modalAmount,
       exchangeRates,
       exchangeStatus,
+      positions,
+      togglePosition,
+      showPositionsOnly,
       minScore,
       searchTerm,
       sortField,

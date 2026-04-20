@@ -92,7 +92,7 @@ export function useCoins() {
     return () => clearInterval(interval);
   }, []);
 
-  const { exchangeStatus, enableSound } = useAppContext();
+  const { exchangeStatus, enableSound, positions, togglePosition, setShowPositionsOnly, showPositionsOnly } = useAppContext();
   const { purgeOldFavorites, favorites, toggleFavorite } = useFavorites();
   const {
     coins: rawCoins,
@@ -102,7 +102,7 @@ export function useCoins() {
     loadMore,
     hasMore,
     feedStatus,
-  } = useCoinFeed(favorites);
+  } = useCoinFeed(favorites, positions);
   const { securityData, queueScans, getSecurityStatus, getSecurityForCoin } =
     useSecurityContext();
   const {
@@ -120,7 +120,6 @@ export function useCoins() {
   const prevHoldersRef = useRef<Map<string, number>>(new Map());
 
   const [turboMode, setTurboMode] = useState(false);
-
   const {
     tradingMode,
     setTradingMode,
@@ -139,7 +138,7 @@ export function useCoins() {
     toggleHideDuplicates,
     minCurve,
     setMinCurve,
-  } = useCoinFilters(coins, favorites);
+  } = useCoinFilters(coins, favorites, positions);
 
   const [liveCount, setLiveCount] = useState(0);
   const avgScore = useMemo(() => {
@@ -212,8 +211,8 @@ export function useCoins() {
       coinsRef.current = scored;
       setLiveCount(scored.length);
 
-      // Auto-purge favorites if they are no longer in our score list
-      purgeOldFavorites(scored);
+      // JANGAN hapus koin yang ada dalam daftar "POSISI SAYA"
+      purgeOldFavorites(scored, positions);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rawCoins, backtestSummary, securityData, purgeOldFavorites, tradingMode]);
@@ -432,11 +431,15 @@ export function useCoins() {
     sortDirection,
     backtestSummary,
     favorites,
+    positions,
     showFavoritesOnly,
+    showPositionsOnly,
+    setShowPositionsOnly,
     filterScore: handleFilterScore,
     handleSearch,
     handleSort,
     toggleFavorite,
+    togglePosition,
     toggleShowFavoritesOnly,
     hideDuplicates,
     toggleHideDuplicates,

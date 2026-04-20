@@ -11,15 +11,22 @@ const applyCoinFilters = (
   favorites: string[],
   hideDuplicates: boolean,
   minCurve: number,
+  showPositionsOnly: boolean,
+  positions: string[],
 ): Coin[] => {
   const normalizedTerm = searchTerm.trim().toLowerCase();
 
   const filtered = coinList.filter((coin) => {
     const isFavorite = favorites.includes(coin.ca);
+    const isPosition = positions.includes(coin.ca);
     const matchesSearch =
       !normalizedTerm ||
       coin.name.toLowerCase().includes(normalizedTerm) ||
       coin.symbol.toLowerCase().includes(normalizedTerm);
+
+    if (showPositionsOnly) {
+      return isPosition && matchesSearch;
+    }
 
     if (showFavoritesOnly) {
       return isFavorite && matchesSearch;
@@ -66,7 +73,7 @@ const sortCoins = (
   return sortedCoins;
 };
 
-export function useCoinFilters(coins: Coin[], favorites: string[]) {
+export function useCoinFilters(coins: Coin[], favorites: string[], positions: string[]) {
   const {
     minScore,
     setMinScore,
@@ -84,6 +91,7 @@ export function useCoinFilters(coins: Coin[], favorites: string[]) {
     setMinCurve,
     tradingMode,
     setTradingMode,
+    showPositionsOnly,
   } = useAppContext();
 
   const filteredCoinsRef = useRef<Coin[]>([]);
@@ -98,6 +106,8 @@ export function useCoinFilters(coins: Coin[], favorites: string[]) {
         favorites,
         hideDuplicates,
         minCurve,
+        showPositionsOnly,
+        positions,
       ),
       sortField,
       sortDirection,
@@ -106,11 +116,13 @@ export function useCoinFilters(coins: Coin[], favorites: string[]) {
   }, [
     coins,
     favorites,
+    positions,
     minScore,
     searchTerm,
     sortField,
     sortDirection,
     showFavoritesOnly,
+    showPositionsOnly,
     hideDuplicates,
     minCurve,
   ]);

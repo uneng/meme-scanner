@@ -31,7 +31,7 @@ export default function CoinTableClean({
   onAiClick,
   analyzingCa,
 }: CoinTableCleanProps) {
-  const { favorites, toggleFavorite, showFavoritesOnly, tradingMode } = useAppContext();
+  const { favorites, toggleFavorite, showFavoritesOnly, tradingMode, positions, showPositionsOnly } = useAppContext();
 
   return (
     <div className="bg-zinc-900 rounded-3xl overflow-hidden shadow-2xl border border-zinc-800">
@@ -61,12 +61,13 @@ export default function CoinTableClean({
                     onRowClick={onRowClick}
                     isFavorite={favorites.includes(coin.ca)}
                     onToggleFavorite={toggleFavorite}
-                     securityData={getSecurityForCoin?.(coin.ca)}
-                     tradingMode={tradingMode}
-                     holderTrend={holderTrends?.get(coin.ca)}
-                     onAiClick={onAiClick}
-                     isAnalyzing={analyzingCa === coin.ca}
-                   />
+                    isPosition={positions.includes(coin.ca)}
+                    securityData={getSecurityForCoin?.(coin.ca)}
+                    tradingMode={tradingMode}
+                    holderTrend={holderTrends?.get(coin.ca)}
+                    onAiClick={onAiClick}
+                    isAnalyzing={analyzingCa === coin.ca}
+                  />
                 ))
               ) : scanError ? (
                 <motion.tr
@@ -93,7 +94,7 @@ export default function CoinTableClean({
                 >
                   <td colSpan={8} className="text-center py-24 px-8">
                     <div className="text-zinc-400 text-xl font-bold tracking-tight">
-                      Tidak ada koin {showFavoritesOnly ? 'favorit ' : ''}di range 0-90 menit
+                      Tidak ada koin {showFavoritesOnly ? 'favorit ' : showPositionsOnly ? 'posisi ' : ''}di range 0-90 menit
                     </div>
                     <div className="text-zinc-600 text-xs mt-3 uppercase tracking-[0.2em] font-bold">
                       Tunggu refresh otomatis atau klik tombol SCAN TERBARU
