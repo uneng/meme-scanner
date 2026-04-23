@@ -329,7 +329,7 @@ export function useCoins() {
     if (filteredCoins.length > 0) {
       queueScans(filteredCoins, 12, favorites);
     }
-  }, [filteredCoins, queueScans]);
+  }, [filteredCoins, queueScans, favorites]);
 
   const dataStatus = useMemo<DataSourceStatus[]>(() => {
     const marketStatus: DataSourceStatus = (() => {

@@ -49,6 +49,7 @@ type SidebarContentProps = {
   setEnableAutoFavorite: (v: boolean) => void;
   showPositionsOnly: boolean;
   setShowPositionsOnly: (v: boolean) => void;
+  positions: string[];
 };
 
 function SidebarContent({
@@ -80,6 +81,7 @@ function SidebarContent({
   setEnableAutoFavorite,
   showPositionsOnly,
   setShowPositionsOnly,
+  positions,
 }: SidebarContentProps) {
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -435,11 +437,15 @@ function SidebarContent({
             Live Intelligence
           </div>
           <div
-            className={`text-[9px] font-black ${tradingMode === "hold" ? "text-yellow-500" : "text-emerald-500"}`}
+            className={`text-[9px] font-black mb-3 ${tradingMode === "hold" ? "text-yellow-500" : "text-emerald-500"}`}
           >
             {tradingMode === "hold"
               ? "PREMIUM QUALITY ACTIVE"
               : "HIGH MOMENTUM ACTIVE"}
+          </div>
+          <div className="pt-3 border-t border-zinc-800/50 flex items-center justify-between">
+            <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest">Active Positions</span>
+            <span className="text-xs font-black text-emerald-400">{positions.length}</span>
           </div>
         </div>
       </div>
@@ -487,6 +493,7 @@ export function SidebarFilters() {
     setEnableAutoFavorite,
     showPositionsOnly,
     setShowPositionsOnly,
+    positions,
   } = useAppContext();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -524,6 +531,7 @@ export function SidebarFilters() {
           setEnableAutoFavorite={setEnableAutoFavorite}
           showPositionsOnly={showPositionsOnly}
           setShowPositionsOnly={setShowPositionsOnly}
+          positions={positions}
         />
       </aside>
 
@@ -594,6 +602,7 @@ export function SidebarFilters() {
                 setEnableAutoFavorite={setEnableAutoFavorite}
                 showPositionsOnly={showPositionsOnly}
                 setShowPositionsOnly={setShowPositionsOnly}
+                positions={positions}
               />
             </motion.div>
           </>

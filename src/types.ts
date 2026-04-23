@@ -11,6 +11,12 @@ export interface DataSourceStatus {
   updatedAt: number | null;
 }
 
+export interface PositionData {
+  entryPrice: number;
+  entryMcap: number;
+  timestamp: number;
+}
+
 export interface Coin {
   ca: string;
   name: string;

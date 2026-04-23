@@ -151,7 +151,7 @@ export default function DetailModalClean({
           isFavorite={isFavorite}
           onToggleFavorite={toggleFavorite}
           isPosition={isPosition}
-          onTogglePosition={togglePosition}
+          onTogglePosition={() => togglePosition(coin.ca, Number(modalDexsData?.priceUsd || 0), coin.mc)}
           onClose={onClose}
           modalDexsData={modalDexsData}
         />

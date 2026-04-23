@@ -128,7 +128,7 @@ export const getTopHoldersClient = async (
               timeout: 4000, 
             }, 
           );
-        } catch (error) {
+        } catch {
           console.warn(`[API] Advanced holders timeout/error for ${ca}. Switching to Frontend API...`);
         }
 

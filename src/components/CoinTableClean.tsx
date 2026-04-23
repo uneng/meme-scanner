@@ -31,7 +31,7 @@ export default function CoinTableClean({
   onAiClick,
   analyzingCa,
 }: CoinTableCleanProps) {
-  const { favorites, toggleFavorite, showFavoritesOnly, tradingMode, positions, showPositionsOnly } = useAppContext();
+  const { favorites, toggleFavorite, showFavoritesOnly, tradingMode, positions, positionsData, showPositionsOnly } = useAppContext();
 
   return (
     <div className="bg-zinc-900 rounded-3xl overflow-hidden shadow-2xl border border-zinc-800">
@@ -62,6 +62,7 @@ export default function CoinTableClean({
                     isFavorite={favorites.includes(coin.ca)}
                     onToggleFavorite={toggleFavorite}
                     isPosition={positions.includes(coin.ca)}
+                    positionData={positionsData[coin.ca]}
                     securityData={getSecurityForCoin?.(coin.ca)}
                     tradingMode={tradingMode}
                     holderTrend={holderTrends?.get(coin.ca)}

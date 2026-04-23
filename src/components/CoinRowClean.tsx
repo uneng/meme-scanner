@@ -15,6 +15,7 @@ interface CoinRowCleanProps {
   onAiClick: (coin: Coin) => void;
   isAnalyzing?: boolean;
   isPosition: boolean;
+  positionData?: { entryPrice: number; entryMcap: number; timestamp: number };
 }
 
 export default React.memo(function CoinRowClean({
@@ -28,6 +29,7 @@ export default React.memo(function CoinRowClean({
   onAiClick,
   isAnalyzing,
   isPosition,
+  positionData,
 }: CoinRowCleanProps) {
   const [isCopied, setIsCopied] = useState(false);
   const scannedAt = securityData?.scannedAt ?? null;
@@ -135,13 +137,20 @@ export default React.memo(function CoinRowClean({
                 </span>
               )}
               {rugStatus === 'Danger' && (
-                <span className="text-[9px] px-2 py-0.5 rounded-md uppercase font-black bg-red-500/10 text-red-400 border border-red-500/20">
-                  RUG
+                <span className="text-[9px] px-2 py-0.5 rounded-md uppercase font-black bg-red-500 text-white shadow-[0_0_10px_rgba(239,68,68,0.5)] border border-red-400 animate-pulse">
+                  🔴 RUG
                 </span>
               )}
               {isPosition && (
-                <span className="text-[10px] px-2 py-0.5 rounded-md uppercase font-black bg-emerald-500 text-black border border-emerald-400 animate-pulse">
+                <span className="text-[10px] px-2 py-0.5 rounded-md uppercase font-black bg-emerald-500 text-black border border-emerald-400 animate-pulse flex items-center gap-1">
                   💰 POSISI
+                  {positionData && (
+                    <span className="font-mono text-[9px] bg-black/20 px-1 rounded">
+                      {coin.mc > positionData.entryMcap 
+                        ? `+${(((coin.mc - positionData.entryMcap) / positionData.entryMcap) * 100).toFixed(1)}%` 
+                        : `${(((coin.mc - positionData.entryMcap) / positionData.entryMcap) * 100).toFixed(1)}%`}
+                    </span>
+                  )}
                 </span>
               )}
               {(coin.riskFlags || []).length > 0 && (
@@ -219,6 +228,16 @@ export default React.memo(function CoinRowClean({
               title="View on Photon"
             >
               <ZapIcon className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={`https://birdeye.so/token/${coin.ca}?chain=solana`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(coin.ca); setIsCopied(true); }}
+              className="p-1.5 text-zinc-500 hover:text-white bg-emerald-500/10 hover:bg-emerald-500 rounded-lg transition-all shadow-[0_0_10px_rgba(16,185,129,0.2)] flex items-center gap-1 font-bold text-[10px] px-2"
+              title="Copy CA & Buy on Birdeye"
+            >
+              BUY
             </a>
             <a
               href={`https://pump.fun/coin/${coin.ca}`}
@@ -300,7 +319,20 @@ export default React.memo(function CoinRowClean({
         </div>
       </td>
 
-      <td className="py-3.5 text-right font-mono text-zinc-400 text-xs hidden md:table-cell">${(coin.mc / 1000).toFixed(1)}K</td>
+      <td className="py-3.5 text-right hidden md:table-cell">
+        <div className="flex flex-col items-end justify-center">
+          <span className="font-mono text-zinc-300 text-xs font-bold">
+            ${(coin.mc / 1000).toFixed(1)}K
+          </span>
+          {coin.priceChange5m !== null && coin.priceChange5m !== 0 && (
+            <span className={`text-[9px] font-mono mt-0.5 px-1 py-0.5 rounded ${
+              coin.priceChange5m > 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'
+            }`}>
+              {coin.priceChange5m > 0 ? '+' : ''}{coin.priceChange5m.toFixed(1)}%
+            </span>
+          )}
+        </div>
+      </td>
 
       <td className={`py-3.5 text-right font-mono transition-colors hidden lg:table-cell ${tradingMode === 'hold' ? 'bg-yellow-500/5' : ''}`}>
         <span className={`text-[11px] font-bold ${

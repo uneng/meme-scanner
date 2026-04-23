@@ -8,7 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import type { Coin } from "../types";
+import type { Coin, PositionData } from "../types";
 import { UI_CONFIG } from "../config/uiConfig";
 import { storage } from "../utils/storage";
 import {
@@ -31,8 +31,9 @@ interface AppContextType {
 
   // Positions (Bought coins)
   positions: string[];
+  positionsData: Record<string, PositionData>;
   setPositions: (positions: string[]) => void;
-  togglePosition: (ca: string) => void;
+  togglePosition: (ca: string, price?: number, mcap?: number) => void;
   showPositionsOnly: boolean;
   setShowPositionsOnly: (show: boolean) => void;
 
@@ -158,6 +159,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [positions, setPositions] = useState<string[]>(() =>
     storage.get("positions_cas", []),
   );
+  const [positionsData, setPositionsData] = useState<Record<string, PositionData>>(() =>
+    storage.get("positions_data", {}),
+  );
   const [showPositionsOnly, setShowPositionsOnly] = useState<boolean>(
     initialPrefs.showPositionsOnly,
   );
@@ -170,7 +174,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   // Persist Positions
   useEffect(() => {
     storage.set("positions_cas", positions);
-  }, [positions]);
+    storage.set("positions_data", positionsData);
+  }, [positions, positionsData]);
 
   // Persist Preferences
   useEffect(() => {
@@ -219,10 +224,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     );
   }, []);
 
-  const togglePosition = useCallback((ca: string) => {
-    setPositions((prev) =>
-      prev.includes(ca) ? prev.filter((f) => f !== ca) : [...prev, ca],
-    );
+  const togglePosition = useCallback((ca: string, price?: number, mcap?: number) => {
+    setPositions((prev) => {
+      const isRemoving = prev.includes(ca);
+      
+      if (isRemoving) {
+        setPositionsData((prevData) => {
+          const newData = { ...prevData };
+          delete newData[ca];
+          return newData;
+        });
+        return prev.filter((f) => f !== ca);
+      } else {
+        if (price !== undefined && mcap !== undefined) {
+          setPositionsData((prevData) => ({
+            ...prevData,
+            [ca]: { entryPrice: price, entryMcap: mcap, timestamp: Date.now() },
+          }));
+        }
+        return [...prev, ca];
+      }
+    });
   }, []);
 
   const value = useMemo(
@@ -235,6 +257,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       exchangeRates,
       exchangeStatus,
       positions,
+      positionsData,
       setPositions,
       togglePosition,
       showPositionsOnly,
@@ -277,6 +300,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       exchangeRates,
       exchangeStatus,
       positions,
+      positionsData,
       togglePosition,
       showPositionsOnly,
       setShowPositionsOnly,
