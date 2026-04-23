@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, CheckIcon, CopyIcon, TwitterIcon, TelegramIcon } from '../icons/LucideIcons';
+import { ExternalLinkIcon, CheckIcon, CopyIcon, TwitterIcon, TelegramIcon, ZapIcon } from '../icons/LucideIcons';
 import type { Coin } from '../../types';
 import { useAppContext } from '../../context/AppContext';
 import { UI_CONFIG } from '../../config/uiConfig';
@@ -146,6 +146,20 @@ export function ActionPanel({
           className="flex items-center justify-center gap-2 bg-zinc-950/50 border border-zinc-800 hover:border-cyan-500/50 rounded-2xl py-4 px-2 text-center text-xs font-bold text-cyan-500 uppercase tracking-widest transition-all hover:bg-cyan-500/5"
         >
           <span>Birdeye</span>
+          <ExternalLinkIcon className="w-3.5 h-3.5" />
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3">
+        <a
+          href={`https://photon-sol.tinyastro.io/en/lp/${coin.ca}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(event) => event.stopPropagation()}
+          className="flex items-center justify-center gap-2 bg-yellow-500/10 border border-yellow-500/30 hover:border-yellow-500 rounded-2xl py-4 px-2 text-center text-xs font-bold text-yellow-500 uppercase tracking-widest transition-all hover:bg-yellow-500/5"
+        >
+          <ZapIcon className="w-4 h-4" />
+          <span>Buka di Photon (Cepat)</span>
           <ExternalLinkIcon className="w-3.5 h-3.5" />
         </a>
       </div>

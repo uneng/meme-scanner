@@ -92,7 +92,7 @@ export function useCoins() {
     return () => clearInterval(interval);
   }, []);
 
-  const { exchangeStatus, enableSound, positions, togglePosition, setShowPositionsOnly, showPositionsOnly } = useAppContext();
+  const { exchangeStatus, enableSound, positions, togglePosition, setShowPositionsOnly, showPositionsOnly, enableAutoFavorite } = useAppContext();
   const { purgeOldFavorites, favorites, toggleFavorite } = useFavorites();
   const {
     coins: rawCoins,
@@ -213,9 +213,23 @@ export function useCoins() {
 
       // JANGAN hapus koin yang ada dalam daftar "POSISI SAYA"
       purgeOldFavorites(scored, positions);
+
+      // --- AUTO-FAVORITE ELITE ---
+      // Jika koin memenuhi kriteria elit dan belum favorit, tambahkan otomatis
+      if (enableAutoFavorite) {
+        scored.forEach(coin => {
+          const isElite = coin.score >= 85 && coin.mc >= 5000 && coin.curveProgress >= 50;
+          const isAlreadyFavorite = favorites.includes(coin.ca);
+          
+          if (isElite && !isAlreadyFavorite) {
+            console.log(`[Auto-Favorite] Menambahkan elit koin: ${coin.symbol} (Score: ${coin.score}, MC: $${coin.mc})`);
+            toggleFavorite(coin.ca);
+          }
+        });
+      }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rawCoins, backtestSummary, securityData, purgeOldFavorites, tradingMode]);
+  }, [rawCoins, backtestSummary, securityData, purgeOldFavorites, tradingMode, positions, favorites, enableAutoFavorite]);
 
   const backtestTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

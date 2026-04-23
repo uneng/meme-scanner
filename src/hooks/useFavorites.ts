@@ -35,7 +35,7 @@ export function useFavorites() {
       .map((coin) => coin.ca);
 
     if (expiredCas.length > 0) {
-      console.log(`[Auto-Purge] Menghapus ${expiredCas.length} koin favorit (Expired age/mcap)`);
+      console.log(`[Auto-Purge] Cleaning ${expiredCas.length} favorites. (Criteria: Age > 3h or Mcap < $2.5K)`);
       const nextFavorites = currentFavorites.filter((ca) => !expiredCas.includes(ca));
       setFavorites(nextFavorites);
     }

@@ -1,4 +1,4 @@
-import { XIcon, StarIcon, BriefcaseIcon } from '../icons/LucideIcons';
+import { XIcon, StarIcon, BriefcaseIcon, BirdIcon, ZapIcon } from '../icons/LucideIcons';
 import type { Coin, DexscreenerData } from '../../types';
 import { UI_CONFIG } from '../../config/uiConfig';
 
@@ -44,6 +44,30 @@ export function ModalHeader({
                 Graduated
               </span>
             )}
+            
+            <a
+              href={`https://birdeye.so/token/${coin.ca}?chain=solana`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="bg-amber-500/20 text-amber-500 px-2 py-0.5 rounded-lg text-xs font-bold uppercase hover:bg-amber-500/30 transition-colors flex items-center gap-1"
+              title="Open Birdeye"
+            >
+              <BirdIcon className="w-3 h-3" />
+              Birdeye
+            </a>
+
+            <a
+              href={`https://photon-sol.tinyastro.io/en/lp/${coin.ca}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="bg-yellow-500/20 text-yellow-500 px-2 py-0.5 rounded-lg text-xs font-bold uppercase hover:bg-yellow-500/30 transition-colors flex items-center gap-1"
+              title="Open Photon"
+            >
+              <ZapIcon className="w-3 h-3" />
+              Photon
+            </a>
 
             {coin.hasTG && coin.telegramUrl && (
               <a

@@ -319,3 +319,13 @@ export const BriefcaseIcon: React.FC<FilledIconProps> = ({ className, fill = 'no
     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
   </Icon>
 );
+
+export const BirdIcon: React.FC<SpecificIconProps> = ({ className }) => (
+  <Icon className={className}>
+    <path d="M16 7a3.5 3.5 0 0 0-7 0" />
+    <path d="M2 7.5c4.33-7.33 15.67-7.33 20 0" />
+    <path d="M2 7.5c0 0 2 15.5 10 15.5s10-15.5 10-15.5" />
+    <circle cx="12" cy="13" r="3" />
+  </Icon>
+);
+

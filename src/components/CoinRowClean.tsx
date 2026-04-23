@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckIcon, CopyIcon, ChevronRightIcon, StarIcon, ExternalLinkIcon, BarChart3Icon, SparklesIcon, TwitterIcon, TelegramIcon } from './icons/LucideIcons';
+import { CheckIcon, CopyIcon, ChevronRightIcon, StarIcon, ExternalLinkIcon, BarChart3Icon, SparklesIcon, TwitterIcon, TelegramIcon, BirdIcon, ZapIcon } from './icons/LucideIcons';
 import { type Coin } from '../types';
 import { type CoinSecurityData } from '../hooks/useSecurityContext';
 
@@ -199,6 +199,26 @@ export default React.memo(function CoinRowClean({
               title="View on Dexscreener"
             >
               <BarChart3Icon className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={`https://birdeye.so/token/${coin.ca}?chain=solana`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="p-1.5 text-zinc-500 hover:text-amber-400 hover:bg-zinc-800 rounded-lg transition-all"
+              title="View on Birdeye"
+            >
+              <BirdIcon className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={`https://photon-sol.tinyastro.io/en/lp/${coin.ca}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="p-1.5 text-zinc-500 hover:text-yellow-400 hover:bg-zinc-800 rounded-lg transition-all"
+              title="View on Photon"
+            >
+              <ZapIcon className="w-3.5 h-3.5" />
             </a>
             <a
               href={`https://pump.fun/coin/${coin.ca}`}
